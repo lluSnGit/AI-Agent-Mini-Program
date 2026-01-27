@@ -1,0 +1,95 @@
+<view class="container">
+  <!-- 登录提示 -->
+  <view class="login-tip" wx:if="{{!isLoggedIn}}">
+    <view class="login-tip-content">
+      <text>请先登录或输入Token才能使用智能客服功能</text>
+      <view class="login-options">
+        <button class="login-btn-small" bindtap="goToLogin">去登录</button>
+        <button class="token-btn-small" bindtap="toggleTokenInput">输入Token</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 已登录但可能token无效的提示 -->
+  <view class="login-tip warning" wx:if="{{isLoggedIn && accessToken.length < 50}}">
+    <view class="login-tip-content">
+      <text>当前Token可能无效，建议重新登录</text>
+      <view class="login-options">
+        <button class="login-btn-small" bindtap="goToLogin">重新登录</button>
+        <button class="token-btn-small" bindtap="clearTokenAndRelogin">清除Token</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- Token输入区域 -->
+  <view class="token-section" wx:if="{{showTokenInput}}">
+    <view class="input-label">Access Token</view>
+    <input 
+      class="token-input" 
+      placeholder="请输入Access Token"
+      value="{{accessToken}}"
+      bindinput="onTokenInput"
+    />
+    <view class="token-actions">
+      <button class="save-token-btn" bindtap="onSaveToken">保存Token</button>
+      <text class="token-hint">输入Token后即可使用智能客服功能</text>
+    </view>
+  </view>
+
+  <!-- 聊天消息区域 -->
+  <scroll-view class="messages-container" scroll-y scroll-into-view="{{scrollIntoView}}" scroll-with-animation="{{true}}">
+    <view 
+      class="message-item {{item.type === 'user' ? 'user-message' : 'assistant-message'}}"
+      wx:for="{{messages}}"
+      wx:key="id"
+      wx:for-item="item"
+      wx:for-index="index"
+      id="msg-{{index}}"
+    >
+      <view class="message-content">
+        <view class="message-text">{{item.content}}</view>
+        <view class="message-time">{{item.formattedTime || item.timestamp}}</view>
+      </view>
+      <view class="message-actions" wx:if="{{item.type === 'assistant'}}">
+        <button class="action-btn-small" bindtap="copyMessage" data-index="{{index}}">复制</button>
+      </view>
+    </view>
+    <view class="loading-message" wx:if="{{loading && !useStreamMode}}">
+      <text class="loading-text">正在思考...</text>
+    </view>
+  </scroll-view>
+
+  <!-- 输入区域 -->
+  <view class="input-container">
+    <view class="input-wrapper">
+      <textarea 
+        class="input-textarea" 
+        placeholder="输入您的问题..."
+        value="{{inputText}}"
+        bindinput="onInput"
+        maxlength="500"
+        show-confirm-bar="{{false}}"
+        disabled="{{loading || !isLoggedIn}}"
+        auto-height="{{true}}"
+        adjust-position="{{true}}"
+      />
+      <button 
+        class="send-btn {{loading || inputText.length === 0 || !isLoggedIn ? 'disabled' : ''}}" 
+        bindtap="onSend"
+        disabled="{{loading || inputText.length === 0 || !isLoggedIn}}"
+      >
+        {{loading ? '发送中' : '发送'}}
+      </button>
+    </view>
+    <view class="input-footer">
+      <text class="char-count">{{inputText.length}}/500</text>
+      <view class="footer-actions">
+        <button class="footer-btn" bindtap="toggleStreamMode">
+          {{useStreamMode ? '关闭打字机' : '开启打字机'}}
+        </button>
+        <button class="footer-btn" bindtap="clearConversation">清空对话</button>
+      </view>
+    </view>
+  </view>
+</view>
+
