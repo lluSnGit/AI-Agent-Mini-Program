@@ -1,6 +1,6 @@
 {
-  "navigationBarTitleText": "智能客服",
+  "navigationBarTitleText": "AI 智能客服",
+  "navigationBarBackgroundColor": "#ffffff",
+  "navigationBarTextStyle": "black",
   "usingComponents": {}
 }
-
-

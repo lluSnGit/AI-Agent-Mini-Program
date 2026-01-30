@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "Moltbot AI数智总裁",
+  "usingComponents": {
+    "footer": "/components/footer/footer"
+  }
+}

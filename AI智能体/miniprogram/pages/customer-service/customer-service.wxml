@@ -1,95 +1,138 @@
 <view class="container">
-  <!-- 登录提示 -->
-  <view class="login-tip" wx:if="{{!isLoggedIn}}">
-    <view class="login-tip-content">
-      <text>请先登录或输入Token才能使用智能客服功能</text>
-      <view class="login-options">
-        <button class="login-btn-small" bindtap="goToLogin">去登录</button>
-        <button class="token-btn-small" bindtap="toggleTokenInput">输入Token</button>
+  <!-- Hero Section -->
+  <view class="hero-section">
+    <view class="bg-blob blob-1"></view>
+    <view class="bg-blob blob-2"></view>
+    <view class="hero-content">
+      <view class="hero-title">
+        <text class="title-main">AI 智能客服</text>
+        <text class="title-gradient">从"应答工具"到"智能业务员"</text>
+      </view>
+      <text class="hero-desc">具备理解、感知、决策能力的"数字员工"，致力于成为企业的增长引擎。</text>
+    </view>
+  </view>
+
+  <!-- 核心功能卡片 -->
+  <view class="features-section">
+    <view class="section-header">
+      <text class="section-title">四大核心能力</text>
+      <text class="section-badge">AI 智能体</text>
+    </view>
+    <view class="features-grid">
+      <!-- Card 1: 懂你 -->
+      <view class="feature-card">
+        <view class="feature-content">
+          <view class="feature-icon icon-blue">💬</view>
+          <view class="feature-info">
+            <view class="feature-header">
+              <text class="feature-title">懂你</text>
+            </view>
+            <text class="feature-subtitle">深度理解，感知情绪</text>
+            <view class="feature-list">
+              <view class="feature-item">
+                <text class="check-icon">✓</text>
+                <text>语义级交互与情感计算</text>
+              </view>
+              <view class="feature-item">
+                <text class="check-icon">✓</text>
+                <text>个性化建议，有温度</text>
+              </view>
+            </view>
+            <view class="feature-solution">
+              <text class="solution-label">解决：</text>
+              <text>告别"听不懂人话"和冰冷回复，精准识别潜在需求。</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      <!-- Card 2: 找你 -->
+      <view class="feature-card">
+        <view class="feature-content">
+          <view class="feature-icon icon-indigo">🎯</view>
+          <view class="feature-info">
+            <view class="feature-header">
+              <text class="feature-title">找你</text>
+            </view>
+            <text class="feature-subtitle">主动触达，精准营销</text>
+            <view class="feature-list">
+              <view class="feature-item">
+                <text class="check-icon check-indigo">✓</text>
+                <text>全渠道接入无遗漏</text>
+              </view>
+              <view class="feature-item">
+                <text class="check-icon check-indigo">✓</text>
+                <text>行为轨迹预测与主动服务</text>
+              </view>
+            </view>
+            <view class="feature-solution">
+              <text class="solution-label">解决：</text>
+              <text>不再被动等待，主动挖掘商机，精准分流高价值客户。</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      <!-- Card 3: 帮你 -->
+      <view class="feature-card">
+        <view class="feature-content">
+          <view class="feature-icon icon-cyan">⚙️</view>
+          <view class="feature-info">
+            <view class="feature-header">
+              <text class="feature-title">帮你</text>
+            </view>
+            <text class="feature-subtitle">业务闭环，提效降本</text>
+            <view class="feature-list">
+              <view class="feature-item">
+                <text class="check-icon check-cyan">✓</text>
+                <text>自动办理退款、预约等业务</text>
+              </view>
+              <view class="feature-item">
+                <text class="check-icon check-cyan">✓</text>
+                <text>打通 ERP/CRM，自动录入</text>
+              </view>
+            </view>
+            <view class="feature-solution">
+              <text class="solution-label">解决：</text>
+              <text>不仅是"传声筒"，能独立解决业务问题，打破数据孤岛。</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      <!-- Card 4: 护你 -->
+      <view class="feature-card">
+        <view class="feature-content">
+          <view class="feature-icon icon-emerald">🛡️</view>
+          <view class="feature-info">
+            <view class="feature-header">
+              <text class="feature-title">护你</text>
+            </view>
+            <text class="feature-subtitle">数据安全，合规风控</text>
+            <view class="feature-list">
+              <view class="feature-item">
+                <text class="check-icon check-emerald">✓</text>
+                <text>企业级全链路加密</text>
+              </view>
+              <view class="feature-item">
+                <text class="check-icon check-emerald">✓</text>
+                <text>自动识别敏感词与违规承诺</text>
+              </view>
+            </view>
+            <view class="feature-solution">
+              <text class="solution-label">解决：</text>
+              <text>杜绝资料泄露与违规承诺，构建企业信任壁垒。</text>
+            </view>
+          </view>
+        </view>
       </view>
     </view>
   </view>
 
-  <!-- 已登录但可能token无效的提示 -->
-  <view class="login-tip warning" wx:if="{{isLoggedIn && accessToken.length < 50}}">
-    <view class="login-tip-content">
-      <text>当前Token可能无效，建议重新登录</text>
-      <view class="login-options">
-        <button class="login-btn-small" bindtap="goToLogin">重新登录</button>
-        <button class="token-btn-small" bindtap="clearTokenAndRelogin">清除Token</button>
-      </view>
+  <!-- 底部版权 -->
+  <view class="footer">
+    <view class="footer-brand">
+      <view class="footer-logo">📦</view>
+      <text class="footer-name">星瀚云链数字科技</text>
     </view>
-  </view>
-
-  <!-- Token输入区域 -->
-  <view class="token-section" wx:if="{{showTokenInput}}">
-    <view class="input-label">Access Token</view>
-    <input 
-      class="token-input" 
-      placeholder="请输入Access Token"
-      value="{{accessToken}}"
-      bindinput="onTokenInput"
-    />
-    <view class="token-actions">
-      <button class="save-token-btn" bindtap="onSaveToken">保存Token</button>
-      <text class="token-hint">输入Token后即可使用智能客服功能</text>
-    </view>
-  </view>
-
-  <!-- 聊天消息区域 -->
-  <scroll-view class="messages-container" scroll-y scroll-into-view="{{scrollIntoView}}" scroll-with-animation="{{true}}">
-    <view 
-      class="message-item {{item.type === 'user' ? 'user-message' : 'assistant-message'}}"
-      wx:for="{{messages}}"
-      wx:key="id"
-      wx:for-item="item"
-      wx:for-index="index"
-      id="msg-{{index}}"
-    >
-      <view class="message-content">
-        <view class="message-text">{{item.content}}</view>
-        <view class="message-time">{{item.formattedTime || item.timestamp}}</view>
-      </view>
-      <view class="message-actions" wx:if="{{item.type === 'assistant'}}">
-        <button class="action-btn-small" bindtap="copyMessage" data-index="{{index}}">复制</button>
-      </view>
-    </view>
-    <view class="loading-message" wx:if="{{loading && !useStreamMode}}">
-      <text class="loading-text">正在思考...</text>
-    </view>
-  </scroll-view>
-
-  <!-- 输入区域 -->
-  <view class="input-container">
-    <view class="input-wrapper">
-      <textarea 
-        class="input-textarea" 
-        placeholder="输入您的问题..."
-        value="{{inputText}}"
-        bindinput="onInput"
-        maxlength="500"
-        show-confirm-bar="{{false}}"
-        disabled="{{loading || !isLoggedIn}}"
-        auto-height="{{true}}"
-        adjust-position="{{true}}"
-      />
-      <button 
-        class="send-btn {{loading || inputText.length === 0 || !isLoggedIn ? 'disabled' : ''}}" 
-        bindtap="onSend"
-        disabled="{{loading || inputText.length === 0 || !isLoggedIn}}"
-      >
-        {{loading ? '发送中' : '发送'}}
-      </button>
-    </view>
-    <view class="input-footer">
-      <text class="char-count">{{inputText.length}}/500</text>
-      <view class="footer-actions">
-        <button class="footer-btn" bindtap="toggleStreamMode">
-          {{useStreamMode ? '关闭打字机' : '开启打字机'}}
-        </button>
-        <button class="footer-btn" bindtap="clearConversation">清空对话</button>
-      </view>
-    </view>
+    <text class="footer-cert">科技型中小企业</text>
+    <text class="footer-copyright">© 2024 All Rights Reserved.</text>
   </view>
 </view>
-
