@@ -11,7 +11,9 @@
     "pages/text-to-video/text-to-video",
     "pages/image-to-video/image-to-video",
     "pages/multi-image-video/multi-image-video",
-    "pages/customer-service/customer-service"
+    "pages/customer-service/customer-service",
+    "pages/ai-ceo/ai-ceo",
+    "pages/news-broadcast/news-broadcast"
   ],
   "window": {
     "navigationBarTextStyle": "black",

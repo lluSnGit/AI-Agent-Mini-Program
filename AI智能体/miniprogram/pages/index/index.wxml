@@ -41,7 +41,5 @@
   </view>
 </scroll-view>
 
-<!-- 客服悬浮按钮 -->
-<view class="service-btn" bindtap="onServiceBtnTap">
-  <text class="service-icon">客服</text>
-</view>
+<!-- 全局可拖动客服悬浮按钮 -->
+<floating-cs />

@@ -4,3 +4,6 @@
     <view class="log-item">{{index + 1}}. {{log.date}}</view>
   </block>
 </scroll-view>
+
+<!-- 全局可拖动客服悬浮按钮 -->
+<floating-cs />

@@ -20,6 +20,9 @@
       </view>
     </view>
 
+<!-- 全局可拖动客服悬浮按钮 -->
+<floating-cs />
+
     <!-- 密码登录表单 -->
     <view class="form-section" wx:if="{{loginType === 'password'}}">
       <view class="input-group">

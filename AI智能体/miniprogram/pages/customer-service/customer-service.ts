@@ -1,368 +1,279 @@
-import { sendDifyMessage, sendDifyMessageStream, getAccessToken, setAccessToken, clearTokens } from '../../utils/api'
-
-interface Message {
-  id: string
-  type: 'user' | 'assistant'
-  content: string
-  timestamp: number
-}
+import { sendDifyMessageStream, getAccessToken } from '../../utils/api'
 
 Page({
   data: {
-    messages: [] as Message[],
-    inputText: '',
-    loading: false,
-    conversationId: null as string | null,
-    isLoggedIn: false,
-    accessToken: '',
-    showTokenInput: false,
-    useStreamMode: false // 是否使用流式模式（打字机效果）
+    // 聊天相关数据
+    showChat: false, // 是否显示聊天界面
+    chatMessages: [] as Array<{ type: 'user' | 'ai', content: string, timestamp: number }>, // 聊天消息列表
+    inputMessage: '', // 输入框内容
+    isSending: false, // 是否正在发送消息
+    chatScrollTop: 0, // 聊天滚动位置
+    conversationId: null as string | null, // Dify 对话 ID
+    hasToken: false, // 是否已登录（是否存在 access token）
+    directChat: false // 是否直接显示聊天界面（隐藏宣传内容）
   },
 
-  onLoad() {
-    // 先检查登录状态
-    const token = getAccessToken()
-    const isValidToken = token && token.length > 50
-    
-    this.setData({
-      isLoggedIn: !!isValidToken,
-      accessToken: token || '',
-      showTokenInput: !isValidToken
-    })
-    
-    // 添加欢迎消息
-    this.addMessage('assistant', '您好！我是AI智能客服，有什么可以帮助您的吗？')
-  },
-
-  onShow() {
-    this.checkLoginStatus()
-  },
-
-  checkLoginStatus() {
-    const token = getAccessToken()
-    const isValidToken = token && token.length > 50
-    console.log('检查登录状态:', { hasToken: !!token, tokenLength: token?.length || 0, isValidToken })
-    
-    if (token && !isValidToken) {
-      console.warn('检测到无效token，已清除')
-      clearTokens()
+  onLoad(options: any) {
+    this.refreshTokenState()
+    // 支持从悬浮按钮跳转时自动打开聊天
+    if (options && options.openChat === '1') {
+      // 直接显示聊天界面，隐藏宣传内容
       this.setData({
-        isLoggedIn: false,
-        accessToken: '',
-        showTokenInput: true
-      })
-    } else {
-      this.setData({
-        isLoggedIn: !!isValidToken,
-        accessToken: token || ''
+        directChat: true,
+        showChat: true
       })
     }
   },
 
-  onTokenInput(e: WechatMiniprogram.InputEvent) {
+  onShow() {
+    // 从登录页返回后刷新 token 状态
+    this.refreshTokenState()
+    const pages = getCurrentPages()
+    const current = pages[pages.length - 1] as any
+    const options = (current && current.options) || {}
+    if (options && options.openChat === '1' && !this.data.showChat) {
+      // 直接显示聊天界面，隐藏宣传内容
+      this.setData({
+        directChat: true,
+        showChat: true
+      })
+    }
+  },
+
+  refreshTokenState() {
+    const token = getAccessToken()
     this.setData({
-      accessToken: e.detail.value
+      hasToken: !!token
     })
   },
 
-  onSaveToken() {
-    const token = this.data.accessToken.trim()
-    if (!token) {
+  // 打开聊天界面
+  onStartChat() {
+    if (!this.data.hasToken) {
+      wx.showModal({
+        title: '需要登录',
+        content: '首次使用智能客服需要先登录获取 Token。',
+        confirmText: '去登录',
+        cancelText: '取消',
+        success: (res) => {
+          if (res.confirm) {
+            this.onGoLogin()
+          }
+        }
+      })
+      return
+    }
+    this.setData({
+      showChat: true
+    })
+  },
+
+  // 跳转到登录页
+  onGoLogin() {
+    wx.navigateTo({
+      url: '/pages/login/login'
+    }).catch(() => {
       wx.showToast({
-        title: 'Token不能为空',
+        title: '跳转登录失败',
+        icon: 'none'
+      })
+    })
+  },
+
+  // 关闭聊天界面
+  onCloseChat() {
+    // 如果是直接聊天模式，关闭时返回上一页
+    if (this.data.directChat) {
+      wx.navigateBack({
+        delta: 1
+      }).catch(() => {
+        // 如果没有上一页，跳转到首页
+        wx.switchTab({
+          url: '/pages/index/index'
+        })
+      })
+    } else {
+      // 普通模式，只隐藏聊天界面
+      this.setData({
+        showChat: false
+      })
+    }
+  },
+
+  // 输入框内容变化
+  onInputChange(e: WechatMiniprogram.Input) {
+    this.setData({
+      inputMessage: e.detail.value
+    })
+  },
+
+  // 发送消息
+  async onSendMessage() {
+    if (!this.data.hasToken) {
+      wx.showToast({
+        title: '请先登录',
+        icon: 'none'
+      })
+      this.onGoLogin()
+      return
+    }
+    const message = this.data.inputMessage.trim()
+    if (!message) {
+      wx.showToast({
+        title: '请输入消息',
         icon: 'none'
       })
       return
     }
-    setAccessToken(token)
-    wx.showToast({
-      title: 'Token已保存',
-      icon: 'success'
-    })
-    this.setData({
-      showTokenInput: false,
-      isLoggedIn: true
-    })
-    this.checkLoginStatus()
-  },
 
-  toggleTokenInput() {
-    this.setData({
-      showTokenInput: !this.data.showTokenInput
-    })
-  },
-
-  goToLogin() {
-    wx.navigateTo({
-      url: '/pages/login/login'
-    })
-  },
-
-  clearTokenAndRelogin() {
-    wx.showModal({
-      title: '提示',
-      content: '确定要清除当前Token吗？',
-      success: (res) => {
-        if (res.confirm) {
-          clearTokens()
-          this.checkLoginStatus()
-          wx.showToast({
-            title: 'Token已清除',
-            icon: 'success'
-          })
-        }
-      }
-    })
-  },
-
-  // 格式化时间
-  formatTime(timestamp: number): string {
-    const date = new Date(timestamp)
-    const hours = date.getHours().toString().padStart(2, '0')
-    const minutes = date.getMinutes().toString().padStart(2, '0')
-    return `${hours}:${minutes}`
-  },
-
-  // 添加消息到列表
-  addMessage(type: 'user' | 'assistant', content: string) {
-    const timestamp = Date.now()
-    const message: Message = {
-      id: `msg_${timestamp}_${Math.random()}`,
-      type,
-      content,
-      timestamp: timestamp,
-      formattedTime: this.formatTime(timestamp)
+    if (this.data.isSending) {
+      wx.showToast({
+        title: '正在发送，请稍候',
+        icon: 'none'
+      })
+      return
     }
+
+    // 添加用户消息到聊天列表
+    const userMessage = {
+      type: 'user' as const,
+      content: message,
+      timestamp: Date.now()
+    }
+    const newMessages = [...this.data.chatMessages, userMessage]
     this.setData({
-      messages: [...this.data.messages, message]
+      chatMessages: newMessages,
+      inputMessage: '',
+      isSending: true
     })
+
     // 滚动到底部
     this.scrollToBottom()
-  },
 
-  // 更新最后一条消息（用于流式显示）
-  updateLastMessage(content: string) {
-    const messages = this.data.messages
-    if (messages.length > 0 && messages[messages.length - 1].type === 'assistant') {
-      messages[messages.length - 1].content = content
+    try {
+      // 添加 AI 占位消息（显示加载中）
+      const aiPlaceholder = {
+        type: 'ai' as const,
+        content: '正在思考...',
+        timestamp: Date.now()
+      }
+      const messagesWithPlaceholder = [...newMessages, aiPlaceholder]
       this.setData({
-        messages: messages
+        chatMessages: messagesWithPlaceholder
       })
       this.scrollToBottom()
+
+      // 发送消息到 Dify（使用流式模式，模拟打字效果）
+      let fullResponse = ''
+      await sendDifyMessageStream(
+        message,
+        this.data.conversationId,
+        undefined, // inputs
+        (data) => {
+          // 增量更新
+          if (data.event === 'delta' && data.content) {
+            fullResponse += data.content
+            const updatedMessages = [...messagesWithPlaceholder]
+            updatedMessages[updatedMessages.length - 1] = {
+              type: 'ai',
+              content: fullResponse || '正在思考...',
+              timestamp: aiPlaceholder.timestamp
+            }
+            this.setData({
+              chatMessages: updatedMessages
+            })
+            this.scrollToBottom()
+          }
+        },
+        (data) => {
+          // 完成
+          const finalResponse = fullResponse || '抱歉，我没有理解您的问题。'
+          const updatedMessages = [...messagesWithPlaceholder]
+          updatedMessages[updatedMessages.length - 1] = {
+            type: 'ai',
+            content: finalResponse,
+            timestamp: aiPlaceholder.timestamp
+          }
+          // 更新 conversationId
+          if (data.conversation_id) {
+            this.setData({
+              conversationId: data.conversation_id
+            })
+          }
+          this.setData({
+            chatMessages: updatedMessages,
+            isSending: false
+          })
+          this.scrollToBottom()
+        },
+        (error) => {
+          // 错误处理
+          const errorMessage = {
+            type: 'ai' as const,
+            content: `抱歉，发生了错误：${error.detail || '发送消息失败'}`,
+            timestamp: aiPlaceholder.timestamp
+          }
+          const updatedMessages = [...messagesWithPlaceholder]
+          updatedMessages[updatedMessages.length - 1] = errorMessage
+          this.setData({
+            chatMessages: updatedMessages,
+            isSending: false
+          })
+          this.scrollToBottom()
+        }
+      )
+    } catch (error: any) {
+      console.error('发送消息失败:', error)
+      const errorMessage = {
+        type: 'ai' as const,
+        content: `抱歉，发生了错误：${error.message || '发送消息失败'}`,
+        timestamp: Date.now()
+      }
+      this.setData({
+        chatMessages: [...newMessages, errorMessage],
+        isSending: false
+      })
+      this.scrollToBottom()
+      wx.showToast({
+        title: error.message || '发送失败',
+        icon: 'none',
+        duration: 2000
+      })
     }
   },
 
   // 滚动到底部
   scrollToBottom() {
     setTimeout(() => {
-      wx.pageScrollTo({
-        scrollTop: 99999,
-        duration: 300
+      const query = wx.createSelectorQuery()
+      query.select('.chat-messages').boundingClientRect()
+      query.selectViewport().scrollOffset()
+      query.exec((res) => {
+        if (res[0]) {
+          this.setData({
+            chatScrollTop: res[0].height || 9999
+          })
+        }
       })
     }, 100)
   },
 
-  // 输入文本
-  onInput(e: WechatMiniprogram.InputEvent) {
-    this.setData({
-      inputText: e.detail.value
-    })
+  // 阻止弹窗背景滚动
+  preventTouchMove() {
+    return false
   },
 
-  // 发送消息
-  async onSend() {
-    const token = getAccessToken()
-    if (!token || token.length < 50) {
-      wx.showModal({
-        title: 'Token无效',
-        content: '您的Access Token无效或已过期，请重新登录或输入有效Token。',
-        showCancel: false,
-        success: () => {
-          this.setData({ 
-            showTokenInput: true,
-            isLoggedIn: false
-          })
-        }
-      })
-      return
-    }
-
-    const query = this.data.inputText.trim()
-    if (!query) {
-      wx.showToast({
-        title: '请输入问题',
-        icon: 'none'
-      })
-      return
-    }
-
-    // 添加用户消息
-    this.addMessage('user', query)
-    this.setData({
-      inputText: '',
-      loading: true
-    })
-
-    // 添加占位的助手消息（用于流式显示）
-    if (this.data.useStreamMode) {
-      this.addMessage('assistant', '')
-    }
-
-    try {
-      if (this.data.useStreamMode) {
-        // 流式模式（带打字机效果）
-        const result = await sendDifyMessageStream(
-          query,
-          this.data.conversationId,
-          {},
-          // onDelta - 接收到增量内容
-          (data) => {
-            const messages = this.data.messages
-            if (messages.length > 0 && messages[messages.length - 1].type === 'assistant') {
-              const currentContent = messages[messages.length - 1].content || ''
-              this.updateLastMessage(currentContent + (data.content || ''))
-            }
-            if (data.conversation_id) {
-              this.setData({
-                conversationId: data.conversation_id
-              })
-            }
-          },
-          // onDone - 接收完成
-          (data) => {
-            console.log('消息完成:', data)
-            if (data.conversation_id) {
-              this.setData({
-                conversationId: data.conversation_id
-              })
-            }
-            this.setData({
-              loading: false
-            })
-          },
-          // onError - 发生错误
-          (error) => {
-            console.error('流式消息错误:', error)
-            this.setData({
-              loading: false
-            })
-            const messages = this.data.messages
-            const lastMessage = messages[messages.length - 1]
-            if (lastMessage && lastMessage.type === 'assistant' && !lastMessage.content) {
-              // 如果最后一条消息是空的助手消息，更新为错误信息
-              lastMessage.content = `错误: ${error.detail}`
-              this.setData({
-                messages: messages
-              })
-            } else {
-              this.addMessage('assistant', `错误: ${error.detail}`)
-            }
-          }
-        )
-      } else {
-        // 阻塞模式
-        const result = await sendDifyMessage(query, this.data.conversationId)
-        
-        console.log('Dify响应:', result)
-        
-        if (result.answer) {
-          // 阻塞模式，直接添加完整消息
-          this.addMessage('assistant', result.answer)
-        } else {
-          this.addMessage('assistant', '抱歉，我没有收到回复。')
-        }
-
-        if (result.conversation_id) {
-          this.setData({
-            conversationId: result.conversation_id
-          })
-        }
-
-        this.setData({
-          loading: false
-        })
-      }
-    } catch (error: any) {
-      console.error('发送消息失败:', error)
-      this.setData({
-        loading: false
-      })
-      
-      let errorMsg = error.message || '发送消息失败，请重试'
-      
-      if (errorMsg.includes('token') || errorMsg.includes('Token') || errorMsg.includes('401') || errorMsg.includes('无效')) {
-        wx.showModal({
-          title: 'Token无效',
-          content: errorMsg + '\n\n请重新登录获取新的Token',
-          showCancel: false,
-          confirmText: '去登录',
-          success: () => {
-            clearTokens()
-            this.checkLoginStatus()
-            this.goToLogin()
-          }
-        })
-      } else if (errorMsg.includes('404')) {
-        this.addMessage('assistant', '抱歉，客服服务暂时不可用，请稍后重试。')
-      } else if (errorMsg.includes('429')) {
-        this.addMessage('assistant', '请求过于频繁，请稍后再试。')
-      } else if (errorMsg.includes('502')) {
-        this.addMessage('assistant', '客服服务暂时不可用，请稍后重试。')
-      } else {
-        this.addMessage('assistant', `错误: ${errorMsg}`)
-      }
+  onShareAppMessage() {
+    return {
+      title: 'AI 智能客服 - 从"应答工具"到"智能业务员"',
+      path: '/pages/customer-service/customer-service'
     }
   },
 
-  // 切换流式模式
-  toggleStreamMode() {
-    this.setData({
-      useStreamMode: !this.data.useStreamMode
-    })
-    wx.showToast({
-      title: this.data.useStreamMode ? '已关闭打字机效果' : '已开启打字机效果',
-      icon: 'none',
-      duration: 2000
-    })
-  },
-
-  // 清空对话
-  clearConversation() {
-    wx.showModal({
-      title: '提示',
-      content: '确定要清空对话记录吗？',
-      success: (res) => {
-        if (res.confirm) {
-          this.setData({
-            messages: [],
-            conversationId: null
-          })
-          // 重新添加欢迎消息
-          this.addMessage('assistant', '您好！我是AI智能客服，有什么可以帮助您的吗？')
-          wx.showToast({
-            title: '对话已清空',
-            icon: 'success'
-          })
-        }
-      }
-    })
-  },
-
-  // 复制消息
-  copyMessage(e: WechatMiniprogram.TouchEvent) {
-    const index = e.currentTarget.dataset.index
-    const message = this.data.messages[index]
-    if (message && message.content) {
-      wx.setClipboardData({
-        data: message.content,
-        success: () => {
-          wx.showToast({
-            title: '已复制',
-            icon: 'success'
-          })
-        }
-      })
+  onShareTimeline() {
+    return {
+      title: 'AI 智能客服 - 从"应答工具"到"智能业务员"',
+      query: ''
     }
   }
 })
-
