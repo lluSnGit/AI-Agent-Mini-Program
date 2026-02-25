@@ -13,7 +13,8 @@
     "pages/multi-image-video/multi-image-video",
     "pages/customer-service/customer-service",
     "pages/ai-ceo/ai-ceo",
-    "pages/news-broadcast/news-broadcast"
+    "pages/news-broadcast/news-broadcast",
+    "pages/ai-quant/ai-quant"
   ],
   "window": {
     "navigationBarTextStyle": "black",

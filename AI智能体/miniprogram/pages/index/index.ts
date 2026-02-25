@@ -16,7 +16,7 @@ Page({
       { id: 1, title: '新闻播报', description: '智能新闻播报与内容生成', image: `https://${OSS_BASE_URL}/新闻播报.png`, route: '/pages/news-broadcast/news-broadcast' },
       { id: 2, title: '智能客服', description: '24小时智能客服解决方案', image: `https://${OSS_BASE_URL}/智能客服智能体.png`, route: '/pages/customer-service/customer-service' },
       { id: 3, title: 'openclaw AI总裁', description: '智能决策分析与战略规划', image: `https://${OSS_BASE_URL}/ai数智总裁.png`, route: '/pages/ai-ceo/ai-ceo' },
-      { id: 4, title: '数智人直播', description: '虚拟数字人直播解决方案', image: `https://${OSS_BASE_URL}/数字人直播.png` }
+      { id: 4, title: 'AI量化智能体', description: 'AI股票量化自主交易', image: `https://${OSS_BASE_URL}/ai-quant.png`, route: '/pages/ai-quant/ai-quant' }
     ]
   },
   onLoad() {
@@ -42,14 +42,9 @@ Page({
   onServiceTap(e: WechatMiniprogram.TouchEvent) {
     const item = e.currentTarget.dataset.item
     if (item && item.route) {
-      wx.navigateTo({
-        url: item.route
-      })
+      wx.navigateTo({ url: item.route })
     } else {
-      wx.showToast({
-        title: '功能开发中',
-        icon: 'none'
-      })
+      wx.showToast({ title: '功能开发中', icon: 'none' })
     }
   },
   // 处理客服悬浮按钮点击事件

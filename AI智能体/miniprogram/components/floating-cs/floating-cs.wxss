@@ -1,68 +1,114 @@
-.cs-float-area {
+/* 侧边栏入口按钮 */
+.sidebar-toggle {
   position: fixed;
-  left: 0;
-  top: 0;
-  width: 100vw;
-  height: 100vh;
+  right: 0;
+  bottom: 400rpx;
+  width: 88rpx;
+  height: 88rpx;
+  background: linear-gradient(135deg, #0284c7 0%, #6366f1 100%);
+  border-radius: 20rpx 0 0 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   z-index: 999;
-  pointer-events: none;
+  box-shadow: -4rpx 4rpx 16rpx rgba(2, 132, 199, 0.3);
+  transition: background 0.2s;
 }
-
-.cs-float {
-  width: 184rpx;
-  height: 92rpx;
-  pointer-events: auto;
+.sidebar-toggle.expanded {
+  background: #6b7280;
 }
-
-.cs-float-inner {
-  width: 184rpx;
-  height: 92rpx;
-  border-radius: 999rpx;
-  background: linear-gradient(135deg, #0284c7 0%, #6366f1 60%, #ec4899 100%);
-  box-shadow: 0 18rpx 50rpx rgba(2, 132, 199, 0.22);
-  border: 2rpx solid rgba(255, 255, 255, 0.65);
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  gap: 12rpx;
-  position: relative;
-}
-
-.cs-float-badge {
-  position: absolute;
-  top: -10rpx;
-  left: -10rpx;
-  height: 40rpx;
-  min-width: 40rpx;
-  padding: 0 12rpx;
-  border-radius: 999rpx;
-  background: rgba(255, 255, 255, 0.92);
-  color: #0f172a;
-  font-size: 20rpx;
-  font-weight: 900;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 10rpx 26rpx rgba(15, 23, 42, 0.12);
-}
-
-.cs-float-icon {
-  font-size: 36rpx;
+.toggle-icon {
+  font-size: 40rpx;
   color: #fff;
   line-height: 1;
 }
 
-.cs-float-text {
-  font-size: 22rpx;
-  font-weight: 800;
-  color: rgba(255, 255, 255, 0.95);
-  letter-spacing: 0.5rpx;
+/* 展开侧边栏 */
+.sidebar {
+  position: fixed;
+  right: 0;
+  bottom: 500rpx;
+  z-index: 998;
+  display: flex;
+  flex-direction: column;
+  gap: 2rpx;
+  animation: slideIn 0.2s ease;
+}
+@keyframes slideIn {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+.sidebar-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 120rpx;
+  padding: 20rpx 0;
+  background: rgba(0, 0, 0, 0.75);
+  border-radius: 16rpx 0 0 16rpx;
+}
+.sidebar-item:first-child {
+  border-radius: 16rpx 0 0 0;
+}
+.sidebar-item:last-child {
+  border-radius: 0 0 0 16rpx;
+}
+.sidebar-item:active {
+  background: rgba(0, 0, 0, 0.9);
+}
+.sidebar-item-icon {
+  font-size: 36rpx;
+  line-height: 1;
+  margin-bottom: 8rpx;
+}
+.sidebar-item-text {
+  font-size: 20rpx;
+  color: #fff;
+  font-weight: 600;
   line-height: 1;
 }
 
-.cs-float-inner:active {
-  transform: scale(0.98);
+/* 二维码弹窗 */
+.qr-mask {
+  position: fixed;
+  left: 0; top: 0;
+  width: 100vw; height: 100vh;
+  background: rgba(0,0,0,0.55);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
-
-
+.qr-popup {
+  width: 560rpx;
+  background: #fff;
+  border-radius: 28rpx;
+  padding: 48rpx 40rpx;
+  text-align: center;
+  box-shadow: 0 20rpx 60rpx rgba(0,0,0,0.15);
+}
+.qr-title {
+  display: block;
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #1f2937;
+  margin-bottom: 32rpx;
+}
+.qr-image {
+  width: 400rpx;
+  margin: 0 auto;
+  display: block;
+}
+.qr-hint {
+  display: block;
+  font-size: 24rpx;
+  color: #9ca3af;
+  margin-top: 24rpx;
+}
+.qr-close {
+  margin-top: 32rpx;
+  padding: 16rpx 0;
+  font-size: 28rpx;
+  color: #6b7280;
+}

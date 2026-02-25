@@ -1,0 +1,6 @@
+{
+  "usingComponents": {
+    "brand-footer": "/components/brand-footer/brand-footer"
+  },
+  "navigationBarTitleText": "智弈 AI量化智能体"
+}

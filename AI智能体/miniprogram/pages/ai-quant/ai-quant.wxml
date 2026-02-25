@@ -1,0 +1,111 @@
+<scroll-view class="page" scroll-y>
+  <!-- Hero 区域 -->
+  <view class="hero">
+    <view class="hero-badge">
+      <view class="badge-dot"></view>
+      <text>星瀚云链重磅发布</text>
+    </view>
+    <view class="hero-title">让AI替你盯盘</view>
+    <view class="hero-title-gradient">赢在市场起跑线</view>
+    <view class="hero-desc">基于前沿大模型与开源引擎 Lean，打造企业级 AI 股票量化智能体。7×24小时自主交易、毫秒级响应、策略进化。</view>
+    <view class="hero-btns">
+      <view class="btn-primary" bindtap="onConsult">申请本地部署</view>
+      <view class="btn-secondary">
+        <navigator url="#features" class="btn-secondary-text">了解核心优势</navigator>
+      </view>
+    </view>
+    <view class="hero-stats">
+      <view class="stat-item">
+        <text class="stat-num">50<text class="stat-unit">ms</text></text>
+        <text class="stat-label">极速响应</text>
+      </view>
+      <view class="stat-item stat-border">
+        <text class="stat-num">24<text class="stat-unit">h</text></text>
+        <text class="stat-label">全天候监控</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-num">5000<text class="stat-unit">+</text></text>
+        <text class="stat-label">标的覆盖</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 痛点引入 -->
+  <view class="section pain-section">
+    <view class="section-header">
+      <view class="decorative-line"></view>
+      <text class="section-title">告别传统交易困境</text>
+      <text class="section-subtitle">人工分析的局限，AI来突破</text>
+    </view>
+    <view class="pain-list">
+      <view wx:for="{{painPoints}}" wx:key="title" class="pain-item {{item.bgClass}}">
+        <view class="pain-icon">{{item.icon}}</view>
+        <view class="pain-content">
+          <text class="pain-title">{{item.title}}</text>
+          <text class="pain-desc">{{item.desc}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 核心优势 -->
+  <view class="section features-section">
+    <view class="section-header">
+      <view class="decorative-line"></view>
+      <text class="section-title">为什么选择「智弈」</text>
+      <text class="section-subtitle">企业级安全 · 全栈自研 · 智能进化</text>
+    </view>
+    <view class="features-list">
+      <view wx:for="{{features}}" wx:key="title" class="feature-card">
+        <view class="feature-header">
+          <view class="feature-icon {{item.iconBg}}">{{item.icon}}</view>
+          <text class="feature-title">{{item.title}}</text>
+        </view>
+        <text class="feature-desc">{{item.desc}}</text>
+        <!-- 资产覆盖网格 -->
+        <view wx:if="{{item.showAssets}}" class="asset-section">
+          <view class="asset-header">
+            <text class="asset-header-text">🌐 支持全球全品类资产</text>
+          </view>
+          <view class="asset-grid">
+            <view wx:for="{{assets}}" wx:for-item="asset" wx:key="name" class="asset-item {{asset.full ? 'asset-full' : ''}}">
+              <view class="asset-icon-box {{asset.colorClass}}">
+                <text class="asset-icon-text">{{asset.name[0]}}</text>
+              </view>
+              <view class="asset-info">
+                <text class="asset-name">{{asset.name}}</text>
+                <text class="asset-detail">{{asset.detail}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 适用场景 -->
+  <view class="section scenario-section">
+    <view class="section-header">
+      <view class="decorative-line"></view>
+      <text class="section-title">谁在使用智弈</text>
+    </view>
+    <view class="scenario-grid">
+      <view wx:for="{{scenarios}}" wx:key="title" class="scenario-item">
+        <text class="scenario-icon">{{item.icon}}</text>
+        <text class="scenario-title">{{item.title}}</text>
+        <text class="scenario-desc">{{item.desc}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- CTA 区域 -->
+  <view class="cta-section">
+    <text class="cta-title">即刻体验未来交易方式</text>
+    <text class="cta-subtitle">限时开放免费策略诊断 + 本地部署咨询</text>
+    <view class="cta-btn" bindtap="onConsult">本地部署 & 预约咨询</view>
+    <text class="cta-footer">星瀚云链数字科技 · 企业级安全服务</text>
+  </view>
+
+  <!-- 页脚 -->
+  <brand-footer />
+</scroll-view>
