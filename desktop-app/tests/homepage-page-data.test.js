@@ -1,5 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs/promises");
 const path = require("node:path");
 
 const helperPath = path.resolve(
@@ -10,6 +11,16 @@ const helperPath = path.resolve(
   "miniprogram",
   "utils",
   "homepage-page-data.js"
+);
+const homepageIndexPath = path.resolve(
+  __dirname,
+  "..",
+  "..",
+  "AI智能体",
+  "miniprogram",
+  "pages",
+  "index",
+  "index.ts"
 );
 
 function loadHelper() {
@@ -124,4 +135,12 @@ test("buildHomepagePageData falls back to defaults when config is missing", () =
   assert.equal(pageData.aiServices.length > 0, true);
   assert.equal(typeof pageData.serviceButton.route, "string");
   assert.equal(typeof pageData.share.appMessageTitle, "string");
+});
+
+test("homepage index page uses local page-data helper instead of forced remote refresh", async () => {
+  const source = await fs.readFile(homepageIndexPath, "utf8");
+
+  assert.match(source, /homepage-page-data/);
+  assert.doesNotMatch(source, /loadHomepageHeader/);
+  assert.doesNotMatch(source, /forceRefresh:\s*true/);
 });
