@@ -1,0 +1,10 @@
+AI智能体/node_modules/
+ops-admin-web/node_modules/
+ops-config-api/node_modules/
+ops-config-api/node_modules.broken.1772690866/
+desktop-app/node_modules/
+desktop-app/dist/
+desktop-app/release/
+desktop-app/.cache/
+.worktrees/
+*.log
