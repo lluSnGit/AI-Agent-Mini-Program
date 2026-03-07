@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { HomePageConfigV1 } from './homepage-config.types'
+import { HomePageCard, HomePageConfigV1, LegacyHomePageConfigV1 } from './homepage-config.types'
 
 const colorRegex = /^#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})$/
 
@@ -17,6 +17,8 @@ export const allowedMiniProgramRoutes = [
   '/pages/multi-image-video/multi-image-video',
   '/pages/customer-service/customer-service'
 ] as const
+
+const legacySectionOrder = ['imageVideoServices', 'aiServices'] as const
 
 const routeSchema = z
   .string()
@@ -45,7 +47,7 @@ const footerGroupSchema = z.object({
   ).max(8)
 })
 
-export const homepageConfigSchema = z.object({
+const homepageConfigBaseSchema = z.object({
   schemaVersion: z.literal('1.0.0'),
   configVersion: z.string().min(1).max(64),
   updatedAt: z.string().datetime(),
@@ -62,12 +64,6 @@ export const homepageConfigSchema = z.object({
     title: z.string().min(1).max(40),
     subtitle: z.string().min(1).max(60)
   }),
-  sections: z.array(
-    z.object({
-      id: z.enum(['imageVideoServices', 'aiServices']),
-      cards: z.array(cardSchema).max(20)
-    })
-  ).length(2),
   serviceButton: z.object({
     enabled: z.boolean(),
     text: z.string().min(1).max(8),
@@ -86,19 +82,60 @@ export const homepageConfigSchema = z.object({
   })
 })
 
-function normalizeCards(config: HomePageConfigV1): HomePageConfigV1 {
-  const sections = config.sections.map((section) => {
-    const cards = section.cards
-      .map((card) => ({ ...card, id: card.id.trim() }))
-      .sort((a, b) => a.sort - b.sort)
-
-    return { ...section, cards }
+const legacySectionsSchema = z.array(
+  z.object({
+    id: z.enum(legacySectionOrder),
+    cards: z.array(cardSchema).max(20)
   })
+).length(2)
 
-  return { ...config, sections }
+export const homepageConfigSchema = homepageConfigBaseSchema.extend({
+  cards: z.array(cardSchema).max(40)
+})
+
+const homepageConfigInputSchema = z.union([
+  homepageConfigSchema,
+  homepageConfigBaseSchema.extend({
+    sections: legacySectionsSchema
+  })
+])
+
+function normalizeCard(card: HomePageCard): HomePageCard {
+  return {
+    ...card,
+    id: card.id.trim()
+  }
+}
+
+function sortCards(cards: HomePageCard[]): HomePageCard[] {
+  return cards
+    .map((card) => normalizeCard(card))
+    .sort((left, right) => left.sort - right.sort)
+}
+
+function flattenLegacySections(config: LegacyHomePageConfigV1): HomePageCard[] {
+  return legacySectionOrder.flatMap((sectionId) => {
+    const section = config.sections.find((item) => item.id === sectionId)
+    return section ? sortCards(section.cards) : []
+  })
+}
+
+function normalizeCards(config: HomePageConfigV1 | LegacyHomePageConfigV1): HomePageConfigV1 {
+  if ('cards' in config) {
+    return {
+      ...config,
+      cards: sortCards(config.cards)
+    }
+  }
+
+  const { sections, ...rest } = config
+  return {
+    ...rest,
+    cards: flattenLegacySections({ ...rest, sections })
+  }
 }
 
 export function validateAndNormalizeHomepageConfig(input: unknown): HomePageConfigV1 {
-  const parsed = homepageConfigSchema.parse(input)
+  const parsed = homepageConfigInputSchema.parse(input)
   return normalizeCards(parsed)
 }

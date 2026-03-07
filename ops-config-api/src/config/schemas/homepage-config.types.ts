@@ -8,49 +8,61 @@ export type HomePageCard = {
   sort: number
 }
 
-export type HomePageSectionId = 'imageVideoServices' | 'aiServices'
+export type LegacyHomePageSectionId = 'imageVideoServices' | 'aiServices'
+
+export type HomePageTheme = {
+  primaryColor: string
+  bgColor: string
+  textColor: string
+  textSecondary: string
+  borderColor: string
+  cardRadiusRpx: number
+  cardPaddingRpx: number
+}
+
+export type HomePageFooterGroup = {
+  title: string
+  items: Array<{
+    text: string
+    route?: string
+  }>
+}
+
+export type HomePageFooter = {
+  brandName: string
+  brandDesc: string
+  groups: HomePageFooterGroup[]
+  copyright: string
+}
+
+export type HomePageShare = {
+  appMessageTitle: string
+  timelineTitle: string
+  imageUrl: string
+}
 
 export type HomePageConfigV1 = {
   schemaVersion: '1.0.0'
   configVersion: string
   updatedAt: string
-  theme: {
-    primaryColor: string
-    bgColor: string
-    textColor: string
-    textSecondary: string
-    borderColor: string
-    cardRadiusRpx: number
-    cardPaddingRpx: number
-  }
+  theme: HomePageTheme
   header: {
     title: string
     subtitle: string
   }
-  sections: Array<{
-    id: HomePageSectionId
-    cards: HomePageCard[]
-  }>
+  cards: HomePageCard[]
   serviceButton: {
     enabled: boolean
     text: string
     route: string
   }
-  footer: {
-    brandName: string
-    brandDesc: string
-    groups: Array<{
-      title: string
-      items: Array<{
-        text: string
-        route?: string
-      }>
-    }>
-    copyright: string
-  }
-  share: {
-    appMessageTitle: string
-    timelineTitle: string
-    imageUrl: string
-  }
+  footer: HomePageFooter
+  share: HomePageShare
+}
+
+export type LegacyHomePageConfigV1 = Omit<HomePageConfigV1, 'cards'> & {
+  sections: Array<{
+    id: LegacyHomePageSectionId
+    cards: HomePageCard[]
+  }>
 }
