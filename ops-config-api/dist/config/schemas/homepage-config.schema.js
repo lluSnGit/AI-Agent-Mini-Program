@@ -18,6 +18,7 @@ exports.allowedMiniProgramRoutes = [
     '/pages/multi-image-video/multi-image-video',
     '/pages/customer-service/customer-service'
 ];
+const legacySectionOrder = ['imageVideoServices', 'aiServices'];
 const routeSchema = zod_1.z
     .string()
     .min(1)
@@ -40,7 +41,7 @@ const footerGroupSchema = zod_1.z.object({
         route: routeSchema.optional()
     })).max(8)
 });
-exports.homepageConfigSchema = zod_1.z.object({
+const homepageConfigBaseSchema = zod_1.z.object({
     schemaVersion: zod_1.z.literal('1.0.0'),
     configVersion: zod_1.z.string().min(1).max(64),
     updatedAt: zod_1.z.string().datetime(),
@@ -57,10 +58,6 @@ exports.homepageConfigSchema = zod_1.z.object({
         title: zod_1.z.string().min(1).max(40),
         subtitle: zod_1.z.string().min(1).max(60)
     }),
-    sections: zod_1.z.array(zod_1.z.object({
-        id: zod_1.z.enum(['imageVideoServices', 'aiServices']),
-        cards: zod_1.z.array(cardSchema).max(20)
-    })).length(2),
     serviceButton: zod_1.z.object({
         enabled: zod_1.z.boolean(),
         text: zod_1.z.string().min(1).max(8),
@@ -78,17 +75,51 @@ exports.homepageConfigSchema = zod_1.z.object({
         imageUrl: zod_1.z.string().url()
     })
 });
-function normalizeCards(config) {
-    const sections = config.sections.map((section) => {
-        const cards = section.cards
-            .map((card) => ({ ...card, id: card.id.trim() }))
-            .sort((a, b) => a.sort - b.sort);
-        return { ...section, cards };
+const legacySectionsSchema = zod_1.z.array(zod_1.z.object({
+    id: zod_1.z.enum(legacySectionOrder),
+    cards: zod_1.z.array(cardSchema).max(20)
+})).length(2);
+exports.homepageConfigSchema = homepageConfigBaseSchema.extend({
+    cards: zod_1.z.array(cardSchema).max(40)
+});
+const homepageConfigInputSchema = zod_1.z.union([
+    exports.homepageConfigSchema,
+    homepageConfigBaseSchema.extend({
+        sections: legacySectionsSchema
+    })
+]);
+function normalizeCard(card) {
+    return {
+        ...card,
+        id: card.id.trim()
+    };
+}
+function sortCards(cards) {
+    return cards
+        .map((card) => normalizeCard(card))
+        .sort((left, right) => left.sort - right.sort);
+}
+function flattenLegacySections(config) {
+    return legacySectionOrder.flatMap((sectionId) => {
+        const section = config.sections.find((item) => item.id === sectionId);
+        return section ? sortCards(section.cards) : [];
     });
-    return { ...config, sections };
+}
+function normalizeCards(config) {
+    if ('cards' in config) {
+        return {
+            ...config,
+            cards: sortCards(config.cards)
+        };
+    }
+    const { sections, ...rest } = config;
+    return {
+        ...rest,
+        cards: flattenLegacySections({ ...rest, sections })
+    };
 }
 function validateAndNormalizeHomepageConfig(input) {
-    const parsed = exports.homepageConfigSchema.parse(input);
+    const parsed = homepageConfigInputSchema.parse(input);
     return normalizeCards(parsed);
 }
 //# sourceMappingURL=homepage-config.schema.js.map
