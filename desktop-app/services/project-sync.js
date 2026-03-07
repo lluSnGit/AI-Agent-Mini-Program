@@ -66,8 +66,19 @@ export function parseHomepageHeader(input: unknown): HomepageHeader | null {
 `;
 }
 
-function renderHomepageConfigJson(config) {
-  return `${JSON.stringify(config ?? {}, null, 2)}\n`;
+function renderHomepageConfigJs(config) {
+  const serializedConfig = JSON.stringify(config ?? {}, null, 2);
+  return `const LOCAL_HOMEPAGE_CONFIG = ${serializedConfig}
+
+function cloneHomepageConfig() {
+  return JSON.parse(JSON.stringify(LOCAL_HOMEPAGE_CONFIG))
+}
+
+module.exports = {
+  LOCAL_HOMEPAGE_CONFIG,
+  cloneHomepageConfig
+}
+`;
 }
 
 function getTargetTemplates(config) {
@@ -77,8 +88,8 @@ function getTargetTemplates(config) {
       content: renderHomepageHeaderTs(config)
     },
     {
-      relativePath: path.join("miniprogram", "config", "homepage-config.json"),
-      content: renderHomepageConfigJson(config)
+      relativePath: path.join("miniprogram", "utils", "homepage-config.js"),
+      content: renderHomepageConfigJs(config)
     }
   ];
 }
