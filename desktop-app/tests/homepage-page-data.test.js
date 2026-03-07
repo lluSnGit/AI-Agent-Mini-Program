@@ -1,7 +1,9 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
+const os = require("node:os");
 const path = require("node:path");
+const { applyConfigToProject } = require("../services/project-sync");
 
 const helperPath = path.resolve(
   __dirname,
@@ -143,4 +145,85 @@ test("homepage index page uses local page-data helper instead of forced remote r
   assert.match(source, /homepage-page-data/);
   assert.doesNotMatch(source, /loadHomepageHeader/);
   assert.doesNotMatch(source, /forceRefresh:\s*true/);
+});
+
+test("applyConfigToProject output feeds buildHomepagePageData correctly", async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "homepage-apply-"));
+  const projectDir = path.join(root, "mini");
+  const backupsRoot = path.join(root, "backups");
+  const generatedConfigPath = path.join(projectDir, "miniprogram", "utils", "homepage-config.js");
+  const { buildHomepagePageData } = loadHelper();
+
+  await applyConfigToProject({
+    projectDir,
+    backupsRoot,
+    config: {
+      header: {
+        title: "Applied By Desktop",
+        subtitle: "Local First"
+      },
+      sections: [
+        {
+          id: "imageVideoServices",
+          cards: [
+            {
+              id: "desktop-card",
+              title: "Desktop Card",
+              description: "Applied card",
+              imageUrl: "https://example.com/desktop-card.png",
+              route: "/pages/desktop-card/desktop-card",
+              enabled: true,
+              sort: 1
+            }
+          ]
+        },
+        {
+          id: "aiServices",
+          cards: [
+            {
+              id: "desktop-ai",
+              title: "Desktop AI",
+              description: "Applied ai service",
+              imageUrl: "https://example.com/desktop-ai.png",
+              route: "/pages/desktop-ai/desktop-ai",
+              enabled: true,
+              sort: 1
+            }
+          ]
+        }
+      ],
+      serviceButton: {
+        enabled: true,
+        text: "Desktop Service",
+        route: "/pages/customer-service/customer-service"
+      },
+      footer: {
+        brandName: "Desktop Brand",
+        brandDesc: "Desktop Desc",
+        groups: [
+          {
+            title: "Desktop Group",
+            items: [{ text: "Desktop Item" }]
+          }
+        ],
+        copyright: "Desktop Copyright"
+      },
+      share: {
+        appMessageTitle: "Desktop Share App",
+        timelineTitle: "Desktop Share Timeline",
+        imageUrl: "https://example.com/desktop-share.png"
+      }
+    }
+  });
+
+  delete require.cache[generatedConfigPath];
+  const { LOCAL_HOMEPAGE_CONFIG } = require(generatedConfigPath);
+  const pageData = buildHomepagePageData(LOCAL_HOMEPAGE_CONFIG);
+
+  assert.equal(pageData.headerTitle, "Applied By Desktop");
+  assert.deepEqual(pageData.imageVideoServices.map((item) => item.id), ["desktop-card"]);
+  assert.deepEqual(pageData.aiServices.map((item) => item.id), ["desktop-ai"]);
+  assert.equal(pageData.serviceButton.text, "Desktop Service");
+  assert.equal(pageData.footer.brandName, "Desktop Brand");
+  assert.equal(pageData.share.appMessageTitle, "Desktop Share App");
 });
