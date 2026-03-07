@@ -66,8 +66,73 @@ export function parseHomepageHeader(input: unknown): HomepageHeader | null {
 `;
 }
 
+function asObject(value) {
+  return value && typeof value === "object" ? value : null;
+}
+
+function normalizeCard(card, index) {
+  const item = asObject(card) || {};
+  const sort = Number.isFinite(item.sort) ? item.sort : index + 1;
+
+  return {
+    ...item,
+    id: typeof item.id === "string" && item.id.trim() ? item.id.trim() : `card-${index + 1}`,
+    title: typeof item.title === "string" ? item.title : "",
+    description: typeof item.description === "string" ? item.description : "",
+    imageUrl: typeof item.imageUrl === "string" ? item.imageUrl : "",
+    route: typeof item.route === "string" ? item.route : undefined,
+    enabled: typeof item.enabled === "boolean" ? item.enabled : true,
+    sort
+  };
+}
+
+function rewriteCardSort(cards) {
+  return cards.map((card, index) => ({
+    ...card,
+    sort: index + 1
+  }));
+}
+
+function getOrderedCards(config) {
+  const payload = asObject(config);
+  if (!payload) {
+    return [];
+  }
+
+  if (Array.isArray(payload.cards)) {
+    return rewriteCardSort(
+      payload.cards
+        .map((card, index) => normalizeCard(card, index))
+        .sort((left, right) => left.sort - right.sort)
+    );
+  }
+
+  if (!Array.isArray(payload.sections)) {
+    return [];
+  }
+
+  const orderedCards = payload.sections.flatMap((section) => {
+    const item = asObject(section);
+    const cards = Array.isArray(item && item.cards) ? item.cards : [];
+    return cards
+      .map((card, index) => normalizeCard(card, index))
+      .sort((left, right) => left.sort - right.sort);
+  });
+
+  return rewriteCardSort(orderedCards);
+}
+
+function normalizeHomepageConfig(config) {
+  const payload = asObject(config) || {};
+  const { cards: _cards, sections: _sections, ...rest } = payload;
+  return {
+    ...rest,
+    cards: getOrderedCards(payload)
+  };
+}
+
 function renderHomepageConfigJs(config) {
-  const serializedConfig = JSON.stringify(config ?? {}, null, 2);
+  const serializedConfig = JSON.stringify(normalizeHomepageConfig(config), null, 2);
   return `const LOCAL_HOMEPAGE_CONFIG = ${serializedConfig}
 
 function cloneHomepageConfig() {
@@ -169,5 +234,6 @@ async function rollbackBackup({ projectDir, backupsRoot, backupId }) {
 module.exports = {
   renderHomepageHeaderTs,
   applyConfigToProject,
-  rollbackBackup
+  rollbackBackup,
+  normalizeHomepageConfig
 };

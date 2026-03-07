@@ -65,6 +65,9 @@ test("homepage page and components accept synced footer and service button confi
 
   assert.match(indexWxml, /<footer[^>]+footer=/);
   assert.match(indexWxml, /<floating-cs[^>]+serviceButton=/);
+  assert.match(indexWxml, /wx:for="{{cards}}"/);
+  assert.doesNotMatch(indexWxml, /imageVideoServices/);
+  assert.doesNotMatch(indexWxml, /aiServices/);
   assert.match(footerTs, /properties/);
   assert.match(footerTs, /footer/);
   assert.match(footerWxml, /wx:for=/);

@@ -16,40 +16,59 @@ function asBoolean(value, fallback) {
   return typeof value === "boolean" ? value : fallback;
 }
 
+function normalizeCard(card, index) {
+  const item = asObject(card) || {};
+  const sort = Number.isFinite(item.sort) ? item.sort : index + 1;
+
+  return {
+    id: asNonEmptyString(item.id, `card-${index + 1}`),
+    title: asNonEmptyString(item.title, ""),
+    description: asNonEmptyString(item.description, ""),
+    image: asNonEmptyString(item.imageUrl, ""),
+    route: typeof item.route === "string" ? item.route : "",
+    enabled: asBoolean(item.enabled, true),
+    sort
+  };
+}
+
+function rewriteCardSort(cards) {
+  return cards.map((card, index) => ({
+    ...card,
+    sort: index + 1
+  }));
+}
+
 function asCards(cards) {
   if (!Array.isArray(cards)) {
     return [];
   }
 
   return cards
-    .filter((card) => {
-      const item = asObject(card);
-      return item && asBoolean(item.enabled, true);
-    })
-    .map((card, index) => {
-      const item = asObject(card) || {};
-      return {
-        id: asNonEmptyString(item.id, `card-${index + 1}`),
-        title: asNonEmptyString(item.title, ""),
-        description: asNonEmptyString(item.description, ""),
-        image: asNonEmptyString(item.imageUrl, ""),
-        route: typeof item.route === "string" ? item.route : "",
-        enabled: asBoolean(item.enabled, true),
-        sort: Number.isFinite(item.sort) ? item.sort : Number.MAX_SAFE_INTEGER
-      };
-    })
-    .filter((card) => card.title && card.image)
+    .map((card, index) => normalizeCard(card, index))
+    .filter((card) => card.enabled && card.title && card.image)
     .sort((left, right) => left.sort - right.sort);
 }
 
-function getSectionCards(config, sectionId) {
+function getOrderedCards(config) {
   const payload = asObject(config);
-  const sections = payload && Array.isArray(payload.sections) ? payload.sections : [];
-  const section = sections.find((item) => {
-    const candidate = asObject(item);
-    return candidate && candidate.id === sectionId;
+  if (!payload) {
+    return [];
+  }
+
+  if (Array.isArray(payload.cards)) {
+    return rewriteCardSort(asCards(payload.cards));
+  }
+
+  if (!Array.isArray(payload.sections)) {
+    return [];
+  }
+
+  const orderedCards = payload.sections.flatMap((section) => {
+    const item = asObject(section);
+    return asCards(item ? item.cards : []);
   });
-  return asCards(section ? section.cards : []);
+
+  return rewriteCardSort(orderedCards);
 }
 
 function buildHomepagePageData(config) {
@@ -59,18 +78,13 @@ function buildHomepagePageData(config) {
   const serviceButton = asObject(payload.serviceButton) || fallbackConfig.serviceButton;
   const footer = asObject(payload.footer) || fallbackConfig.footer;
   const share = asObject(payload.share) || fallbackConfig.share;
+  const cards = getOrderedCards(payload);
+  const fallbackCards = getOrderedCards(fallbackConfig);
 
   return {
     headerTitle: asNonEmptyString(header.title, fallbackConfig.header.title),
     headerSubtitle: asNonEmptyString(header.subtitle, fallbackConfig.header.subtitle),
-    imageVideoServices:
-      getSectionCards(payload, "imageVideoServices").length > 0
-        ? getSectionCards(payload, "imageVideoServices")
-        : getSectionCards(fallbackConfig, "imageVideoServices"),
-    aiServices:
-      getSectionCards(payload, "aiServices").length > 0
-        ? getSectionCards(payload, "aiServices")
-        : getSectionCards(fallbackConfig, "aiServices"),
+    cards: cards.length > 0 ? cards : fallbackCards,
     serviceButton: {
       enabled: asBoolean(serviceButton.enabled, fallbackConfig.serviceButton.enabled),
       text: asNonEmptyString(serviceButton.text, fallbackConfig.serviceButton.text),

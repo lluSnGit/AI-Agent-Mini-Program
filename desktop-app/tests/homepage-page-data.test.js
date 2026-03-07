@@ -30,7 +30,7 @@ function loadHelper() {
   return require(helperPath);
 }
 
-test("buildHomepagePageData derives homepage page state from config sections", () => {
+test("buildHomepagePageData flattens legacy sections into one ordered card list", () => {
   const { buildHomepagePageData } = loadHelper();
 
   const pageData = buildHomepagePageData({
@@ -112,12 +112,14 @@ test("buildHomepagePageData derives homepage page state from config sections", (
   assert.equal(pageData.headerTitle, "Applied Title");
   assert.equal(pageData.headerSubtitle, "Applied Subtitle");
   assert.deepEqual(
-    pageData.imageVideoServices.map((item) => item.id),
-    ["enabled-card"]
+    pageData.cards.map((item) => item.id),
+    ["enabled-card", "ai-card-a", "ai-card-b"]
   );
+  assert.equal("imageVideoServices" in pageData, false);
+  assert.equal("aiServices" in pageData, false);
   assert.deepEqual(
-    pageData.aiServices.map((item) => item.id),
-    ["ai-card-a", "ai-card-b"]
+    pageData.cards.map((item) => item.sort),
+    [1, 2, 3]
   );
   assert.equal(pageData.serviceButton.text, "Ask AI");
   assert.equal(pageData.footer.brandName, "Brand Name");
@@ -131,10 +133,8 @@ test("buildHomepagePageData falls back to defaults when config is missing", () =
 
   assert.equal(typeof pageData.headerTitle, "string");
   assert.equal(pageData.headerTitle.length > 0, true);
-  assert.equal(Array.isArray(pageData.imageVideoServices), true);
-  assert.equal(pageData.imageVideoServices.length > 0, true);
-  assert.equal(Array.isArray(pageData.aiServices), true);
-  assert.equal(pageData.aiServices.length > 0, true);
+  assert.equal(Array.isArray(pageData.cards), true);
+  assert.equal(pageData.cards.length > 0, true);
   assert.equal(typeof pageData.serviceButton.route, "string");
   assert.equal(typeof pageData.share.appMessageTitle, "string");
 });
@@ -221,8 +221,7 @@ test("applyConfigToProject output feeds buildHomepagePageData correctly", async 
   const pageData = buildHomepagePageData(LOCAL_HOMEPAGE_CONFIG);
 
   assert.equal(pageData.headerTitle, "Applied By Desktop");
-  assert.deepEqual(pageData.imageVideoServices.map((item) => item.id), ["desktop-card"]);
-  assert.deepEqual(pageData.aiServices.map((item) => item.id), ["desktop-ai"]);
+  assert.deepEqual(pageData.cards.map((item) => item.id), ["desktop-card", "desktop-ai"]);
   assert.equal(pageData.serviceButton.text, "Desktop Service");
   assert.equal(pageData.footer.brandName, "Desktop Brand");
   assert.equal(pageData.share.appMessageTitle, "Desktop Share App");

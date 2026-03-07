@@ -91,9 +91,19 @@ test("applyConfigToProject writes files and rollbackBackup restores previous ver
 
   const generatedConfig = await fs.readFile(generatedConfigFile, "utf8");
   assert.match(generatedConfig, /LOCAL_HOMEPAGE_CONFIG/);
+  assert.match(generatedConfig, /"cards"/);
+  assert.doesNotMatch(generatedConfig, /"sections"/);
   assert.match(generatedConfig, /"Generated Card"/);
   assert.match(generatedConfig, /"Ask AI"/);
   assert.match(generatedConfig, /"Share Timeline"/);
+
+  delete require.cache[generatedConfigFile];
+  const { LOCAL_HOMEPAGE_CONFIG } = require(generatedConfigFile);
+  assert.deepEqual(
+    LOCAL_HOMEPAGE_CONFIG.cards.map((card) => card.id),
+    ["card-1"]
+  );
+  assert.equal("sections" in LOCAL_HOMEPAGE_CONFIG, false);
 
   const backupFile = path.join(backupsRoot, result.backupId, "miniprogram", "utils", "homepage-header.ts");
   const backupContent = await fs.readFile(backupFile, "utf8");

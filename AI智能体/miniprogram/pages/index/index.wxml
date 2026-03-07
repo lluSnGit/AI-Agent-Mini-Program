@@ -8,21 +8,7 @@
     <view class="section">
       <view class="card-grid grid-4">
         <service-card
-          wx:for="{{imageVideoServices}}"
-          wx:key="id"
-          title="{{item.title}}"
-          description="{{item.description}}"
-          image="{{item.image}}"
-          data-item="{{item}}"
-          bindtap="onServiceTap"
-        />
-      </view>
-    </view>
-
-    <view class="section">
-      <view class="card-grid grid-4">
-        <service-card
-          wx:for="{{aiServices}}"
+          wx:for="{{cards}}"
           wx:key="id"
           title="{{item.title}}"
           description="{{item.description}}"
