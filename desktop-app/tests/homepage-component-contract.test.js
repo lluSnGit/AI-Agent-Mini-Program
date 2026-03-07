@@ -72,5 +72,12 @@ test("homepage page and components accept synced footer and service button confi
   assert.match(footerTs, /footer/);
   assert.match(footerWxml, /wx:for=/);
   assert.match(floatingCsTs, /serviceButton/);
+  assert.match(floatingCsTs, /serviceButton\?\.route/);
+  assert.match(floatingCsWxml, /💬/);
+  assert.match(floatingCsWxml, /✕/);
+  assert.match(floatingCsWxml, /🤖/);
+  assert.match(floatingCsWxml, /📱/);
+  assert.match(floatingCsWxml, /扫码添加微信/);
+  assert.match(floatingCsWxml, /长按识别二维码添加好友/);
   assert.match(floatingCsWxml, /serviceButton\.text/);
 });
