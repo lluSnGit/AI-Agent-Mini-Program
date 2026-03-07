@@ -1,0 +1,162 @@
+const fs = require("node:fs/promises");
+const path = require("node:path");
+
+function normalizeHeader(config) {
+  const header = config && typeof config === "object" ? config.header : null;
+  const rawTitle = header && typeof header.title === "string" ? header.title.trim() : "";
+  const rawSubtitle = header && typeof header.subtitle === "string" ? header.subtitle.trim() : "";
+  return {
+    title: rawTitle || "AI智能体服务平台",
+    subtitle: rawSubtitle || "探索AI的无限可能"
+  };
+}
+
+function escapeTsString(value) {
+  return value
+    .replace(/\\/g, "\\\\")
+    .replace(/'/g, "\\'")
+    .replace(/\r?\n/g, " ");
+}
+
+function renderHomepageHeaderTs(config) {
+  const header = normalizeHeader(config);
+  return `export type HomepageHeader = {
+  title: string
+  subtitle: string
+}
+
+export const DEFAULT_HOMEPAGE_HEADER: HomepageHeader = {
+  title: '${escapeTsString(header.title)}',
+  subtitle: '${escapeTsString(header.subtitle)}'
+}
+
+function asNonEmptyString(value: unknown): string | null {
+  if (typeof value !== 'string') {
+    return null
+  }
+
+  const trimmed = value.trim()
+  return trimmed.length > 0 ? trimmed : null
+}
+
+export function parseHomepageHeader(input: unknown): HomepageHeader | null {
+  if (!input || typeof input !== 'object') {
+    return null
+  }
+
+  const payload = input as Record<string, unknown>
+  const config = payload.config
+  if (!config || typeof config !== 'object') {
+    return null
+  }
+
+  const header = (config as Record<string, unknown>).header
+  if (!header || typeof header !== 'object') {
+    return null
+  }
+
+  const title = asNonEmptyString((header as Record<string, unknown>).title)
+  const subtitle = asNonEmptyString((header as Record<string, unknown>).subtitle)
+  if (!title || !subtitle) {
+    return null
+  }
+
+  return { title, subtitle }
+}
+`;
+}
+
+function renderHomepageConfigJson(config) {
+  return `${JSON.stringify(config ?? {}, null, 2)}\n`;
+}
+
+function getTargetTemplates(config) {
+  return [
+    {
+      relativePath: path.join("miniprogram", "utils", "homepage-header.ts"),
+      content: renderHomepageHeaderTs(config)
+    },
+    {
+      relativePath: path.join("miniprogram", "config", "homepage-config.json"),
+      content: renderHomepageConfigJson(config)
+    }
+  ];
+}
+
+async function fileExists(filePath) {
+  try {
+    await fs.access(filePath);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function applyConfigToProject({ projectDir, backupsRoot, config }) {
+  if (!projectDir || !backupsRoot) {
+    throw new Error("projectDir and backupsRoot are required");
+  }
+
+  const backupId = new Date().toISOString().replace(/[:.]/g, "-");
+  const backupDir = path.join(backupsRoot, backupId);
+  const targets = getTargetTemplates(config);
+  const manifestFiles = [];
+  const changedFiles = [];
+
+  for (const target of targets) {
+    const destination = path.join(projectDir, target.relativePath);
+    const destinationExists = await fileExists(destination);
+    manifestFiles.push({ relativePath: target.relativePath, existed: destinationExists });
+
+    if (destinationExists) {
+      const backupPath = path.join(backupDir, target.relativePath);
+      await fs.mkdir(path.dirname(backupPath), { recursive: true });
+      await fs.copyFile(destination, backupPath);
+    }
+
+    await fs.mkdir(path.dirname(destination), { recursive: true });
+    await fs.writeFile(destination, target.content, "utf8");
+    changedFiles.push(target.relativePath);
+  }
+
+  await fs.mkdir(backupDir, { recursive: true });
+  await fs.writeFile(
+    path.join(backupDir, "manifest.json"),
+    `${JSON.stringify({ createdAt: new Date().toISOString(), files: manifestFiles }, null, 2)}\n`,
+    "utf8"
+  );
+
+  return { backupId, changedFiles };
+}
+
+async function rollbackBackup({ projectDir, backupsRoot, backupId }) {
+  if (!projectDir || !backupsRoot || !backupId) {
+    throw new Error("projectDir, backupsRoot and backupId are required");
+  }
+
+  const backupDir = path.join(backupsRoot, backupId);
+  const manifestPath = path.join(backupDir, "manifest.json");
+  const manifestRaw = await fs.readFile(manifestPath, "utf8");
+  const manifest = JSON.parse(manifestRaw);
+  const files = Array.isArray(manifest.files) ? manifest.files : [];
+
+  for (const item of files) {
+    if (!item || typeof item.relativePath !== "string") {
+      continue;
+    }
+    const destination = path.join(projectDir, item.relativePath);
+    const backupFile = path.join(backupDir, item.relativePath);
+    if (item.existed) {
+      await fs.mkdir(path.dirname(destination), { recursive: true });
+      await fs.copyFile(backupFile, destination);
+    } else if (await fileExists(destination)) {
+      await fs.rm(destination, { force: true });
+    }
+  }
+}
+
+module.exports = {
+  renderHomepageHeaderTs,
+  applyConfigToProject,
+  rollbackBackup
+};

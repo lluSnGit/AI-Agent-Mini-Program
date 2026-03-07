@@ -1,0 +1,76 @@
+{
+  "name": "mini-program-admin-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Desktop admin tool for mini program content updates",
+  "author": "AI-Agent Team",
+  "main": "main.js",
+  "scripts": {
+    "dev": "electron .",
+    "start": "electron .",
+    "test": "node --test tests/*.test.js",
+    "dist:win": "electron-builder --win nsis"
+  },
+  "dependencies": {
+    "miniprogram-ci": "^2.1.26"
+  },
+  "devDependencies": {
+    "electron": "^32.3.3",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.aiagent.miniprogram.desktop",
+    "productName": "MiniProgram Admin Desktop",
+    "executableName": "mini-program-admin",
+    "electronDist": "node_modules/electron/dist",
+    "npmRebuild": false,
+    "nodeGypRebuild": false,
+    "buildDependenciesFromSource": false,
+    "asar": true,
+    "directories": {
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "services/**/*",
+      "tests/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../ops-admin-web/dist",
+        "to": "ops-admin-web/dist"
+      },
+      {
+        "from": "../ops-config-api/dist",
+        "to": "ops-config-api/dist"
+      },
+      {
+        "from": "../ops-config-api/node_modules",
+        "to": "ops-config-api/node_modules"
+      },
+      {
+        "from": "../ops-config-api/package.json",
+        "to": "ops-config-api/package.json"
+      }
+    ],
+    "win": {
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}
