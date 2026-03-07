@@ -1,26 +1,23 @@
-<!-- 侧边栏入口按钮 -->
-<view class="sidebar-toggle {{expanded ? 'expanded' : ''}}" bindtap="toggleSidebar">
-  <text class="toggle-icon">{{expanded ? '✕' : '💬'}}</text>
+<view wx:if="{{!hidden && serviceButton.enabled}}" class="sidebar-toggle {{expanded ? 'expanded' : ''}}" bindtap="toggleSidebar">
+  <text class="toggle-icon">{{expanded ? '×' : '客'}}</text>
 </view>
 
-<!-- 展开的侧边栏 -->
 <view class="sidebar {{expanded ? 'show' : ''}}" wx:if="{{expanded}}">
   <view class="sidebar-item" bindtap="onAiService">
-    <text class="sidebar-item-icon">🤖</text>
-    <text class="sidebar-item-text">智能客服</text>
+    <text class="sidebar-item-icon">客</text>
+    <text class="sidebar-item-text">{{serviceButton.text}}</text>
   </view>
   <view class="sidebar-item" bindtap="onShowQR">
-    <text class="sidebar-item-icon">📱</text>
-    <text class="sidebar-item-text">人工客服</text>
+    <text class="sidebar-item-icon">码</text>
+    <text class="sidebar-item-text">联系客服</text>
   </view>
 </view>
 
-<!-- 二维码弹窗 -->
 <view class="qr-mask" wx:if="{{showQR}}" bindtap="closeQR">
   <view class="qr-popup" catchtap="">
-    <text class="qr-title">扫码添加微信</text>
+    <text class="qr-title">扫码联系客服</text>
     <image class="qr-image" src="/images/qrcode.png" mode="widthFix" show-menu-by-longpress="{{true}}" />
-    <text class="qr-hint">长按识别二维码添加好友</text>
+    <text class="qr-hint">长按识别二维码获取更多服务支持</text>
     <view class="qr-close" bindtap="closeQR">关闭</view>
   </view>
 </view>

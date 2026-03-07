@@ -1,6 +1,14 @@
 Component({
   properties: {
-    hidden: { type: Boolean, value: false }
+    hidden: { type: Boolean, value: false },
+    serviceButton: {
+      type: Object,
+      value: {
+        enabled: true,
+        text: "智能客服",
+        route: "/pages/customer-service/customer-service?openChat=1"
+      }
+    }
   },
   data: {
     expanded: false,
@@ -11,14 +19,15 @@ Component({
       this.setData({ expanded: !this.data.expanded })
     },
     onAiService() {
+      const route = this.properties.serviceButton?.route || '/pages/customer-service/customer-service?openChat=1'
       this.setData({ expanded: false })
       wx.navigateTo({
-        url: '/pages/customer-service/customer-service?openChat=1'
+        url: route
       }).catch(() => {
         wx.redirectTo({
-          url: '/pages/customer-service/customer-service?openChat=1'
+          url: route
         }).catch(() => {
-          wx.showToast({ title: '打开客服失败', icon: 'none' })
+          wx.showToast({ title: '功能开发中', icon: 'none' })
         })
       })
     },
