@@ -402,7 +402,10 @@ export async function persistPaidServiceOrder(input: CreatePaidServiceOrderInput
   let makeOrderResult: MakeOrderCloudResponse
 
   try {
-    makeOrderResult = await callCloudFunction<MakeOrderCloudResponse>('makeOrder', input)
+    makeOrderResult = await callCloudFunction<MakeOrderCloudResponse>('wxpayFunctions', {
+      type: 'wxpay_order',
+      ...input
+    })
   } finally {
     wx.hideLoading()
   }
