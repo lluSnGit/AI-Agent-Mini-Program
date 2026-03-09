@@ -3,6 +3,7 @@ const assert = require('node:assert/strict')
 
 const {
   buildPaymentDraft,
+  extractPaymentOption,
   buildUnifiedOrderParams,
   validatePaymentInput
 } = require('../lib/payment-draft')
@@ -48,6 +49,44 @@ test('buildUnifiedOrderParams maps draft to cloud payment payload', () => {
     envId: 'cloud1-demo',
     functionName: 'serviceOrders',
     subMchId: '1900000001'
+  })
+})
+
+test('extractPaymentOption normalizes direct cloud pay payload', () => {
+  const payment = extractPaymentOption({
+    timeStamp: '1741516800',
+    nonceStr: 'nonce-demo',
+    package: 'prepay_id=wx123',
+    paySign: 'signature-demo',
+    signType: 'MD5'
+  })
+
+  assert.deepEqual(payment, {
+    timeStamp: '1741516800',
+    nonceStr: 'nonce-demo',
+    package: 'prepay_id=wx123',
+    paySign: 'signature-demo',
+    signType: 'MD5'
+  })
+})
+
+test('extractPaymentOption supports nested unified order result payloads', () => {
+  const payment = extractPaymentOption({
+    result: {
+      payment: {
+        timestamp: '1741516801',
+        nonceStr: 'nonce-nested',
+        packageValue: 'prepay_id=wx456',
+        paySign: 'signature-nested'
+      }
+    }
+  })
+
+  assert.deepEqual(payment, {
+    timeStamp: '1741516801',
+    nonceStr: 'nonce-nested',
+    package: 'prepay_id=wx456',
+    paySign: 'signature-nested'
   })
 })
 

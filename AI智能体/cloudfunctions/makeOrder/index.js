@@ -1,6 +1,7 @@
 const cloud = require('wx-server-sdk')
 const {
   buildPaymentDraft,
+  extractPaymentOption,
   buildUnifiedOrderParams,
   validatePaymentInput
 } = require('./lib/payment-draft')
@@ -52,10 +53,15 @@ exports.main = async (event = {}) => {
   }
 
   const paymentResult = await cloud.cloudPay.unifiedOrder(unifiedOrderParams)
+  const payment = extractPaymentOption(paymentResult)
+
+  if (!payment) {
+    throw new Error('UNIFIED_ORDER_PAYMENT_MISSING')
+  }
 
   return {
     orderNo: draft.orderNo,
     orderId: draft.serviceOrderId,
-    payment: paymentResult.payment || paymentResult
+    payment
   }
 }

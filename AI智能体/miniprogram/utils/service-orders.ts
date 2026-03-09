@@ -61,6 +61,8 @@ interface MakeOrderCloudResponse {
   orderNo?: string
   orderId?: string
   payment?: WechatMiniprogram.RequestPaymentOption
+  result?: MakeOrderCloudResponse
+  data?: MakeOrderCloudResponse
 }
 
 interface ServiceOrderByOrderNoCloudResponse {
@@ -219,6 +221,76 @@ function requestWechatPayment(payment: WechatMiniprogram.RequestPaymentOption): 
   })
 }
 
+function isObjectRecord(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === 'object' && !Array.isArray(value)
+}
+
+function getTrimmedString(value: unknown): string {
+  return typeof value === 'string' ? value.trim() : ''
+}
+
+function normalizePaymentOption(value: unknown): WechatMiniprogram.RequestPaymentOption | null {
+  if (!isObjectRecord(value)) {
+    return null
+  }
+
+  const timeStamp = getTrimmedString(value.timeStamp || value.timestamp || value.time_stamp)
+  const nonceStr = getTrimmedString(value.nonceStr || value.noncestr || value.nonce_str)
+  const packageValue = getTrimmedString(
+    value.package || value.packageValue || value.package_value || value.packageStr
+  )
+  const paySign = getTrimmedString(value.paySign || value.paysign || value.pay_sign)
+  const signType = getTrimmedString(value.signType || value.sign_type) as WechatMiniprogram.RequestPaymentOption['signType']
+
+  if (!timeStamp || !nonceStr || !packageValue || !paySign) {
+    return null
+  }
+
+  return {
+    timeStamp,
+    nonceStr,
+    package: packageValue,
+    paySign,
+    ...(signType ? { signType } : {})
+  }
+}
+
+function extractPaymentOption(value: unknown): WechatMiniprogram.RequestPaymentOption | null {
+  const queue: unknown[] = [value]
+  const visited = new Set<unknown>()
+
+  while (queue.length > 0) {
+    const current = queue.shift()
+    if (!isObjectRecord(current) || visited.has(current)) {
+      continue
+    }
+
+    visited.add(current)
+
+    const payment = normalizePaymentOption(current)
+    if (payment) {
+      return payment
+    }
+
+    queue.push(current.payment, current.result, current.data)
+  }
+
+  return null
+}
+
+function normalizeMakeOrderResponse(response: MakeOrderCloudResponse): MakeOrderCloudResponse {
+  const candidates = [response, response.result, response.data].filter(Boolean)
+  const orderNo = candidates.map((item) => getTrimmedString(item?.orderNo)).find(Boolean) || ''
+  const orderId = candidates.map((item) => getTrimmedString(item?.orderId)).find(Boolean) || ''
+  const payment = candidates.map((item) => extractPaymentOption(item)).find(Boolean)
+
+  return {
+    orderNo,
+    orderId,
+    payment: payment || undefined
+  }
+}
+
 export function createPaidServiceOrder(input: CreatePaidServiceOrderInput, seed: LocalPaidOrderSeed = {}): ServiceOrderRecord {
   const now = seed.paidAt || Date.now()
   const orderNo = seed.orderNo || buildOrderNo(now)
@@ -334,6 +406,8 @@ export async function persistPaidServiceOrder(input: CreatePaidServiceOrderInput
   } finally {
     wx.hideLoading()
   }
+
+  makeOrderResult = normalizeMakeOrderResponse(makeOrderResult)
 
   if (!makeOrderResult.orderNo || !makeOrderResult.orderId || !makeOrderResult.payment) {
     throw new Error('INVALID_PAYMENT_ORDER_RESPONSE')
