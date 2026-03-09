@@ -382,6 +382,7 @@
             </div>
             <div class="actions">
               <button class="btn" data-action="refresh">刷新</button>
+              <a class="btn" href="/ops-admin/orders">订单管理</a>
               <button class="btn" data-action="add-card">新增卡片</button>
               <button class="btn btn-primary" data-action="publish">发布配置</button>
             </div>

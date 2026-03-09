@@ -20,8 +20,18 @@ public class AdminWebController {
 
   @GetMapping("/ops-admin/")
   public ResponseEntity<Resource> index() {
+    return htmlPage("index.html");
+  }
+
+  @GetMapping("/ops-admin/orders")
+  public ResponseEntity<Resource> orders() {
+    return htmlPage("orders.html");
+  }
+
+  private ResponseEntity<Resource> htmlPage(String fileName) {
     Path indexPath = Paths.get(adminWebProperties.getDistPath()).toAbsolutePath().normalize().resolve("index.html");
-    Resource resource = new FileSystemResource(indexPath);
+    Path pagePath = indexPath.getParent().resolve(fileName);
+    Resource resource = new FileSystemResource(pagePath);
     return ResponseEntity.ok()
         .contentType(MediaType.TEXT_HTML)
         .body(resource);
