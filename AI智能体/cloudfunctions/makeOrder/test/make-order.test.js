@@ -4,6 +4,7 @@ const assert = require('node:assert/strict')
 const {
   buildPaymentDraft,
   extractPaymentOption,
+  summarizeUnifiedOrderResult,
   buildUnifiedOrderParams,
   validatePaymentInput
 } = require('../lib/payment-draft')
@@ -87,6 +88,27 @@ test('extractPaymentOption supports nested unified order result payloads', () =>
     nonceStr: 'nonce-nested',
     package: 'prepay_id=wx456',
     paySign: 'signature-nested'
+  })
+})
+
+test('summarizeUnifiedOrderResult returns useful top-level diagnostics', () => {
+  const summary = summarizeUnifiedOrderResult({
+    errCode: -1,
+    errMsg: 'demo',
+    result: {
+      code: 'FAIL'
+    }
+  })
+
+  assert.deepEqual(summary, {
+    keys: ['errCode', 'errMsg', 'result'],
+    errCode: -1,
+    errMsg: 'demo',
+    code: null,
+    message: null,
+    returnCode: null,
+    returnMsg: null,
+    resultKeys: ['code']
   })
 })
 

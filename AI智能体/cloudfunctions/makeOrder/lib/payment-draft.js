@@ -142,9 +142,44 @@ function extractPaymentOption(payload) {
   return null
 }
 
+function summarizeUnifiedOrderResult(payload) {
+  if (!isPlainObject(payload)) {
+    return {
+      type: typeof payload,
+      value: payload ?? null
+    }
+  }
+
+  const summary = {
+    keys: Object.keys(payload).sort(),
+    errCode: payload.errCode ?? null,
+    errMsg: payload.errMsg ?? null,
+    code: payload.code ?? null,
+    message: payload.message ?? null,
+    returnCode: payload.returnCode ?? null,
+    returnMsg: payload.returnMsg ?? null
+  }
+
+  if (isPlainObject(payload.payment)) {
+    summary.paymentKeys = Object.keys(payload.payment).sort()
+  }
+  if (isPlainObject(payload.result)) {
+    summary.resultKeys = Object.keys(payload.result).sort()
+  }
+  if (isPlainObject(payload.data)) {
+    summary.dataKeys = Object.keys(payload.data).sort()
+  }
+  if (isPlainObject(payload.res)) {
+    summary.resKeys = Object.keys(payload.res).sort()
+  }
+
+  return summary
+}
+
 module.exports = {
   buildPaymentDraft,
   extractPaymentOption,
+  summarizeUnifiedOrderResult,
   buildUnifiedOrderParams,
   validatePaymentInput
 }
