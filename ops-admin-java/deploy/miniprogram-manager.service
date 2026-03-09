@@ -1,0 +1,15 @@
+[Unit]
+Description=Mini Program Manager Admin Backend
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/root/MiniProgramManager/ops-admin-java
+ExecStart=/usr/bin/java -jar /root/MiniProgramManager/ops-admin-java/app.jar --spring.config.location=/root/MiniProgramManager/ops-admin-java/application.yml
+Restart=always
+RestartSec=5
+SuccessExitStatus=143
+
+[Install]
+WantedBy=multi-user.target
+

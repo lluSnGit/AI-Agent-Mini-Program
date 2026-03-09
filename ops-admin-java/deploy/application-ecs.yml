@@ -1,0 +1,22 @@
+server:
+  port: 3100
+
+spring:
+  application:
+    name: ops-admin-java
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+app:
+  homepage-config:
+    storage-dir: /root/MiniProgramManager/data/homepage-config
+  service-orders:
+    storage-dir: /root/MiniProgramManager/data/service-orders
+    internal-token: "REPLACE_WITH_INTERNAL_TOKEN"
+  admin-web:
+    dist-path: /root/MiniProgramManager/ops-admin-web/dist
+  cors:
+    allowed-origins:
+      - http://8.129.13.114
+
