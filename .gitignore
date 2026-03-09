@@ -8,3 +8,5 @@ desktop-app/release/
 desktop-app/.cache/
 .worktrees/
 *.log
+ops-admin-java/target/
+ops-admin-java/data/
