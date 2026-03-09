@@ -27,6 +27,7 @@ Spring Boot admin backend for:
 - Service order storage is file-based under `./data/service-orders`
 - `ops-admin-web` is reused as static frontend; no frontend rewrite is required for card operations
 - Payment success can call `POST /v1/internal/service-orders/paid` to generate a user order plus an internal todo in one step
+- `POST /v1/internal/service-orders/paid` supports optional `X-Internal-Token`; set `app.service-orders.internal-token` in Spring and `ADMIN_BACKEND_INTERNAL_TOKEN` in the cloud function together
 - Internal staff can work from `service-todos` using `pending / processing / completed` statuses
 
 ## Local Test

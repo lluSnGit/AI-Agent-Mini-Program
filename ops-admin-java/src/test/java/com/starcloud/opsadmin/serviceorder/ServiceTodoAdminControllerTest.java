@@ -23,7 +23,10 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
-@WebMvcTest(controllers = {ServiceOrderPaymentController.class, ServiceTodoAdminController.class})
+@WebMvcTest(
+    controllers = {ServiceOrderPaymentController.class, ServiceTodoAdminController.class},
+    properties = "app.service-orders.internal-token=test-token"
+)
 @Import({})
 class ServiceTodoAdminControllerTest {
 
@@ -52,12 +55,28 @@ class ServiceTodoAdminControllerTest {
     when(serviceOrderService.createPaidOrder(org.mockito.ArgumentMatchers.any())).thenReturn(result);
 
     mockMvc.perform(post("/v1/internal/service-orders/paid")
+            .header("X-Internal-Token", "test-token")
             .contentType(MediaType.APPLICATION_JSON)
             .content(objectMapper.writeValueAsBytes(request)))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.ok", is(true)))
         .andExpect(jsonPath("$.orderId", is("svc_demo")))
         .andExpect(jsonPath("$.todoId", is("todo_demo")));
+  }
+
+  @Test
+  void createPaidOrderEndpointRejectsInvalidInternalToken() throws Exception {
+    CreatePaidServiceOrderRequest request = new CreatePaidServiceOrderRequest();
+    request.setOrderNo("AI202603090004");
+    request.setSource("openclaw-assistant");
+    request.setProductName("OpenClaw 云端轻量版");
+    request.setAmount(99);
+
+    mockMvc.perform(post("/v1/internal/service-orders/paid")
+            .header("X-Internal-Token", "wrong-token")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(objectMapper.writeValueAsBytes(request)))
+        .andExpect(status().isUnauthorized());
   }
 
   @Test

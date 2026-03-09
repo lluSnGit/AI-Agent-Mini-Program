@@ -1,0 +1,295 @@
+import { callCloudFunction } from './cloudbase'
+
+const SERVICE_ORDERS_STORAGE_KEY = 'service_orders'
+
+export type ServiceOrderSource = 'geo-agent' | 'market-insight-agent' | 'openclaw-assistant'
+export type ServiceOrderStatus = 'paid_pending_assignment' | 'processing' | 'completed'
+export type CloudSyncStatus = 'pending' | 'synced' | 'failed'
+
+export interface ServiceCustomerInfo {
+  name?: string
+  phone?: string
+  company?: string
+}
+
+export interface ServiceTodoRecord {
+  id: string
+  title: string
+  description: string
+  status: 'pending' | 'processing' | 'completed'
+  createdAt: number
+  updatedAt: number
+}
+
+export interface ServiceOrderRecord {
+  id: string
+  orderNo: string
+  source: ServiceOrderSource
+  productName: string
+  amount: number
+  amountFen: number
+  status: ServiceOrderStatus
+  paidAt: number
+  updatedAt: number
+  cloudSyncStatus: CloudSyncStatus
+  customer: ServiceCustomerInfo
+  todo: ServiceTodoRecord
+  qrOpenCount: number
+  qrLastOpenedAt: number | null
+}
+
+export interface CreatePaidServiceOrderInput {
+  source: ServiceOrderSource
+  productName: string
+  amount: number
+  customer?: ServiceCustomerInfo
+}
+
+interface ServiceOrdersCloudResponse {
+  orders?: ServiceOrderRecord[]
+}
+
+interface CreatePaidOrderCloudResponse {
+  ok?: boolean
+  orderId?: string
+  todoId?: string
+  order?: ServiceOrderRecord
+}
+
+type ServiceOrderUpdater = (order: ServiceOrderRecord) => ServiceOrderRecord
+
+function pad(value: number): string {
+  return String(value).padStart(2, '0')
+}
+
+function createId(prefix: string): string {
+  return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
+}
+
+function buildOrderNo(timestamp: number): string {
+  const now = new Date(timestamp)
+
+  return `AI${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}${Math.floor(Math.random() * 90 + 10)}`
+}
+
+function readServiceOrders(): ServiceOrderRecord[] {
+  try {
+    const stored = wx.getStorageSync(SERVICE_ORDERS_STORAGE_KEY)
+    return Array.isArray(stored) ? stored : []
+  } catch (error) {
+    console.warn('Failed to read service orders from storage.', error)
+    return []
+  }
+}
+
+function writeServiceOrders(orders: ServiceOrderRecord[]): ServiceOrderRecord[] {
+  wx.setStorageSync(SERVICE_ORDERS_STORAGE_KEY, orders)
+  return orders
+}
+
+function sortOrders(orders: ServiceOrderRecord[]): ServiceOrderRecord[] {
+  return [...orders].sort((left, right) => right.paidAt - left.paidAt)
+}
+
+function buildTodoDescription(input: CreatePaidServiceOrderInput, orderNo: string): string {
+  const customerParts = [input.customer?.name, input.customer?.phone, input.customer?.company].filter(Boolean)
+  const customerText = customerParts.length > 0 ? `\uff1b\u5ba2\u6237\u4fe1\u606f\uff1a${customerParts.join(' / ')}` : ''
+
+  return `\u652f\u4ed8\u6210\u529f\u540e\u81ea\u52a8\u521b\u5efa\u7684\u670d\u52a1\u5f85\u529e\uff0c\u8ba2\u5355\u53f7 ${orderNo}\uff0c\u9700\u8981\u4eba\u5de5\u8054\u7cfb\u5ba2\u6237\u5e76\u63a8\u8fdb\u4ea4\u4ed8${customerText}`
+}
+
+export function formatServiceAmount(amount: number): string {
+  return Number.isInteger(amount) ? String(amount) : amount.toFixed(2)
+}
+
+export function formatServiceTime(timestamp: number): string {
+  const time = new Date(timestamp)
+  return `${time.getFullYear()}-${pad(time.getMonth() + 1)}-${pad(time.getDate())} ${pad(time.getHours())}:${pad(time.getMinutes())}`
+}
+
+export function getServiceOrderStatusText(order: ServiceOrderRecord): string {
+  if (order.status === 'completed') {
+    return '\u5df2\u5b8c\u6210'
+  }
+
+  if (order.status === 'processing') {
+    return '\u5904\u7406\u4e2d'
+  }
+
+  if (order.cloudSyncStatus === 'failed') {
+    return '\u5f85\u540c\u6b65\u5904\u7406'
+  }
+
+  return '\u5f85\u4eba\u5de5\u5904\u7406'
+}
+
+export function listServiceOrders(): ServiceOrderRecord[] {
+  return sortOrders(readServiceOrders())
+}
+
+export function hasServiceOrders(): boolean {
+  return listServiceOrders().length > 0
+}
+
+export function getServiceOrderById(orderId: string): ServiceOrderRecord | null {
+  return listServiceOrders().find((order) => order.id === orderId) || null
+}
+
+export function getLatestServiceOrder(source?: ServiceOrderSource): ServiceOrderRecord | null {
+  return listServiceOrders().find((order) => !source || order.source === source) || null
+}
+
+export function buildServiceOrdersUrl(orderId?: string, openQr: boolean = false): string {
+  const params: string[] = []
+
+  if (orderId) {
+    params.push(`orderId=${encodeURIComponent(orderId)}`)
+  }
+
+  if (openQr) {
+    params.push('openQr=1')
+  }
+
+  return `/pages/service-orders/service-orders${params.length > 0 ? `?${params.join('&')}` : ''}`
+}
+
+export function openServiceOrdersPage(orderId?: string, openQr: boolean = false) {
+  const url = buildServiceOrdersUrl(orderId, openQr)
+
+  return wx.navigateTo({ url }).catch(() =>
+    wx.redirectTo({ url }).catch(() => {
+      wx.showToast({
+        title: '\u6253\u5f00\u670d\u52a1\u5355\u5931\u8d25',
+        icon: 'none'
+      })
+    })
+  )
+}
+
+export function createPaidServiceOrder(input: CreatePaidServiceOrderInput): ServiceOrderRecord {
+  const now = Date.now()
+  const orderNo = buildOrderNo(now)
+  const orderId = createId('svc')
+  const todoId = createId('todo')
+
+  return {
+    id: orderId,
+    orderNo,
+    source: input.source,
+    productName: input.productName,
+    amount: input.amount,
+    amountFen: Math.round(input.amount * 100),
+    status: 'paid_pending_assignment',
+    paidAt: now,
+    updatedAt: now,
+    cloudSyncStatus: 'pending',
+    customer: input.customer || {},
+    todo: {
+      id: todoId,
+      title: `\u8ddf\u8fdb ${input.productName}`,
+      description: buildTodoDescription(input, orderNo),
+      status: 'pending',
+      createdAt: now,
+      updatedAt: now
+    },
+    qrOpenCount: 0,
+    qrLastOpenedAt: null
+  }
+}
+
+export function upsertServiceOrder(order: ServiceOrderRecord): ServiceOrderRecord[] {
+  const currentOrders = readServiceOrders()
+  const nextOrders = currentOrders.filter((item) => item.id !== order.id)
+  nextOrders.unshift(order)
+  return writeServiceOrders(sortOrders(nextOrders))
+}
+
+export function updateServiceOrder(orderId: string, updater: ServiceOrderUpdater): ServiceOrderRecord | null {
+  const currentOrders = readServiceOrders()
+  const nextOrders = currentOrders.map((order) => (order.id === orderId ? updater(order) : order))
+  writeServiceOrders(sortOrders(nextOrders))
+  return nextOrders.find((order) => order.id === orderId) || null
+}
+
+export function markServiceOrderQrOpened(orderId: string): ServiceOrderRecord | null {
+  return updateServiceOrder(orderId, (order) => ({
+    ...order,
+    qrOpenCount: order.qrOpenCount + 1,
+    qrLastOpenedAt: Date.now(),
+    updatedAt: Date.now()
+  }))
+}
+
+export function mergeServiceOrders(incomingOrders: ServiceOrderRecord[]): ServiceOrderRecord[] {
+  const merged = new Map<string, ServiceOrderRecord>()
+
+  for (const order of readServiceOrders()) {
+    merged.set(order.id, order)
+  }
+
+  for (const order of incomingOrders) {
+    merged.set(order.id, order)
+  }
+
+  return writeServiceOrders(sortOrders([...merged.values()]))
+}
+
+export async function syncServiceOrderToCloud(order: ServiceOrderRecord): Promise<boolean> {
+  try {
+    const response = await callCloudFunction<CreatePaidOrderCloudResponse>('serviceOrders', {
+      action: 'createPaidOrder',
+      order
+    })
+
+    if (response.order) {
+      upsertServiceOrder({
+        ...response.order,
+        cloudSyncStatus: 'synced'
+      })
+    } else {
+      updateServiceOrder(order.id, (currentOrder) => ({
+        ...currentOrder,
+        cloudSyncStatus: 'synced',
+        updatedAt: Date.now()
+      }))
+    }
+
+    return true
+  } catch (error) {
+    console.warn('Failed to sync service order to cloud.', error)
+
+    updateServiceOrder(order.id, (currentOrder) => ({
+      ...currentOrder,
+      cloudSyncStatus: 'failed',
+      updatedAt: Date.now()
+    }))
+
+    return false
+  }
+}
+
+export async function persistPaidServiceOrder(input: CreatePaidServiceOrderInput): Promise<ServiceOrderRecord> {
+  const order = createPaidServiceOrder(input)
+
+  upsertServiceOrder(order)
+  await syncServiceOrderToCloud(order)
+
+  return getServiceOrderById(order.id) || order
+}
+
+export async function hydrateServiceOrdersFromCloud(): Promise<ServiceOrderRecord[]> {
+  try {
+    const response = await callCloudFunction<ServiceOrdersCloudResponse>('serviceOrders', {
+      action: 'listMyOrders'
+    })
+
+    if (!Array.isArray(response.orders)) {
+      return listServiceOrders()
+    }
+
+    return mergeServiceOrders(response.orders)
+  } catch (error) {
+    console.warn('Failed to hydrate service orders from cloud.', error)
+    return listServiceOrders()
+  }
+}

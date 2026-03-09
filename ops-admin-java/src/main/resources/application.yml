@@ -13,6 +13,7 @@ app:
     storage-dir: ./data/homepage-config
   service-orders:
     storage-dir: ./data/service-orders
+    internal-token: ""
   admin-web:
     dist-path: ../ops-admin-web/dist
   cors:
