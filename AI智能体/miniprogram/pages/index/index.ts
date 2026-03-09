@@ -40,7 +40,13 @@ Page({
   onServiceTap(e: WechatMiniprogram.TouchEvent) {
     const item = e.currentTarget.dataset.item
     if (item && item.route) {
-      wx.navigateTo({ url: item.route })
+      wx.navigateTo({
+        url: item.route,
+        fail: (error) => {
+          console.error('navigateTo failed', item.route, error)
+          wx.showToast({ title: '页面暂不可用', icon: 'none' })
+        }
+      })
     } else {
       wx.showToast({ title: '功能开发中', icon: 'none' })
     }

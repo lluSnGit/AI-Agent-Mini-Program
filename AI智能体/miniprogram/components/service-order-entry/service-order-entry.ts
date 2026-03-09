@@ -8,14 +8,14 @@ Component({
     }
   },
   methods: {
-    openLatestQr() {
+    openLatestOrder() {
       const order = this.properties.order as ServiceOrderRecord | null
 
       if (!order?.id) {
         return
       }
 
-      openServiceOrdersPage(order.id, true)
+      openServiceOrdersPage(order.id)
     },
     openOrders() {
       openServiceOrdersPage()

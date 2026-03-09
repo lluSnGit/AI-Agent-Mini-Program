@@ -1,7 +1,10 @@
 const cloud = require('wx-server-sdk')
 const {
+  buildUnifiedOrderParams,
   buildCloudbaseWxpayPayload,
   buildDraft,
+  extractPaymentOption,
+  summarizeUnifiedOrderResult,
   validateOrderEvent
 } = require('./lib/order-draft')
 
@@ -28,6 +31,26 @@ async function upsertByBusinessId(collection, businessId, data) {
   return result._id
 }
 
+async function callLegacyTemplateOrder(draft) {
+  const res = await cloud.callFunction({
+    name: 'cloudbase_module',
+    data: {
+      name: 'wxpay_order',
+      data: buildCloudbaseWxpayPayload(draft)
+    }
+  })
+
+  const paymentData = res.result?.data || res.result || {}
+  const payment = extractPaymentOption(paymentData)
+
+  if (!payment) {
+    const summary = summarizeUnifiedOrderResult(paymentData)
+    throw new Error(`LEGACY_UNIFIED_ORDER_PAYMENT_MISSING:${JSON.stringify(summary)}`)
+  }
+
+  return payment
+}
+
 exports.main = async (event = {}) => {
   validateOrderEvent(event)
 
@@ -42,27 +65,66 @@ exports.main = async (event = {}) => {
 
   await upsertByBusinessId(draftsCollection, draft.id, draft)
 
-  const res = await cloud.callFunction({
-    name: 'cloudbase_module',
-    data: {
-      name: 'wxpay_order',
-      data: buildCloudbaseWxpayPayload(draft)
+  const unifiedOrderParams = buildUnifiedOrderParams(draft, {
+    envId: process.env.CLOUDBASE_ENV_ID || '',
+    functionName: process.env.WECHAT_PAY_CALLBACK_FUNCTION || 'serviceOrders',
+    subMchId: process.env.WECHAT_PAY_SUB_MCH_ID || '',
+    spbillCreateIp: process.env.WECHAT_PAY_SPBILL_CREATE_IP || '127.0.0.1'
+  })
+
+  if (!unifiedOrderParams.envId) {
+    throw new Error('CLOUDBASE_ENV_ID_MISSING')
+  }
+
+  try {
+    const paymentResult = await cloud.cloudPay.unifiedOrder(unifiedOrderParams)
+    const payment = extractPaymentOption(paymentResult)
+
+    if (!payment) {
+      const summary = summarizeUnifiedOrderResult(paymentResult)
+      const shouldFallbackToLegacy = typeof summary.returnMsg === 'string'
+        && summary.returnMsg.toLowerCase().includes('sub_mch_id is empty')
+
+      if (shouldFallbackToLegacy) {
+        console.warn('wxpay_order unifiedOrder requires sub_mch_id, falling back to cloudbase_module template order', {
+          orderNo: draft.orderNo,
+          orderId: draft.serviceOrderId,
+          summary
+        })
+        return {
+          orderNo: draft.orderNo,
+          orderId: draft.serviceOrderId,
+          payment: await callLegacyTemplateOrder(draft)
+        }
+      }
+
+      console.error('wxpay_order unifiedOrder returned unexpected payload', {
+        ...summary,
+        orderNo: draft.orderNo,
+        orderId: draft.serviceOrderId
+      })
+      throw new Error(`UNIFIED_ORDER_PAYMENT_MISSING:${JSON.stringify(summary)}`)
     }
-  })
 
-  const paymentData = res.result?.data || res.result || {}
-  console.log('wxpay_order cloudbase_module result keys', {
-    topLevelKeys: res && typeof res === 'object' ? Object.keys(res).sort() : [],
-    resultKeys: res.result && typeof res.result === 'object' ? Object.keys(res.result).sort() : [],
-    paymentKeys: paymentData && typeof paymentData === 'object' ? Object.keys(paymentData).sort() : [],
-    orderNo: draft.orderNo,
-    orderId: draft.serviceOrderId
-  })
+    return {
+      orderNo: draft.orderNo,
+      orderId: draft.serviceOrderId,
+      payment
+    }
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+    if (message.includes('sub_mch_id is empty')) {
+      console.warn('wxpay_order unifiedOrder threw sub_mch_id error, falling back to cloudbase_module template order', {
+        orderNo: draft.orderNo,
+        orderId: draft.serviceOrderId
+      })
+      return {
+        orderNo: draft.orderNo,
+        orderId: draft.serviceOrderId,
+        payment: await callLegacyTemplateOrder(draft)
+      }
+    }
 
-  return {
-    orderNo: draft.orderNo,
-    orderId: draft.serviceOrderId,
-    data: paymentData,
-    payment: paymentData
+    throw error
   }
 }

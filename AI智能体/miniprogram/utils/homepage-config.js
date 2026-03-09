@@ -17,13 +17,22 @@ const LOCAL_HOMEPAGE_CONFIG = {
   },
   cards: [
     {
+      id: "openclaw-assistant",
+      title: "OpenClaw 智能助手",
+      description: "本地部署与企业方案",
+      imageUrl: "https://image-cq.oss-cn-beijing.aliyuncs.com/openclaw智能助手.png",
+      route: "/pages/openclaw-assistant/openclaw-assistant",
+      enabled: true,
+      sort: 4
+    },
+    {
       id: "text-to-image",
       title: "文生图",
       description: "通过文字描述生成精美图片",
       imageUrl: "https://image-cq.oss-cn-beijing.aliyuncs.com/文生图.png",
       route: "/pages/text-to-image/text-to-image",
       enabled: true,
-      sort: 1
+      sort: 5
     },
     {
       id: "multi-image-generate",
@@ -32,7 +41,7 @@ const LOCAL_HOMEPAGE_CONFIG = {
       imageUrl: "https://image-cq.oss-cn-beijing.aliyuncs.com/多图生成.png",
       route: "/pages/multi-image-generate/multi-image-generate",
       enabled: true,
-      sort: 2
+      sort: 6
     },
     {
       id: "ai-model",
@@ -41,7 +50,7 @@ const LOCAL_HOMEPAGE_CONFIG = {
       imageUrl: "https://image-cq.oss-cn-beijing.aliyuncs.com/ai模特.png",
       route: "/pages/ai-model/ai-model",
       enabled: true,
-      sort: 3
+      sort: 7
     },
     {
       id: "ai-outfit",
@@ -50,7 +59,7 @@ const LOCAL_HOMEPAGE_CONFIG = {
       imageUrl: "https://image-cq.oss-cn-beijing.aliyuncs.com/ai换装.png",
       route: "/pages/ai-outfit/ai-outfit",
       enabled: true,
-      sort: 4
+      sort: 8
     },
     {
       id: "grid-image",
@@ -59,7 +68,7 @@ const LOCAL_HOMEPAGE_CONFIG = {
       imageUrl: "https://image-cq.oss-cn-beijing.aliyuncs.com/九宫格图.png",
       route: "/pages/grid-image/grid-image",
       enabled: true,
-      sort: 5
+      sort: 9
     },
     {
       id: "text-to-video",
@@ -68,7 +77,7 @@ const LOCAL_HOMEPAGE_CONFIG = {
       imageUrl: "https://image-cq.oss-cn-beijing.aliyuncs.com/文生视频.png",
       route: "/pages/text-to-video/text-to-video",
       enabled: true,
-      sort: 6
+      sort: 10
     },
     {
       id: "image-to-video",
@@ -77,7 +86,7 @@ const LOCAL_HOMEPAGE_CONFIG = {
       imageUrl: "https://image-cq.oss-cn-beijing.aliyuncs.com/图生视频.png",
       route: "/pages/image-to-video/image-to-video",
       enabled: true,
-      sort: 7
+      sort: 11
     },
     {
       id: "multi-image-video",
@@ -86,7 +95,7 @@ const LOCAL_HOMEPAGE_CONFIG = {
       imageUrl: "https://image-cq.oss-cn-beijing.aliyuncs.com/多图视频.png",
       route: "/pages/multi-image-video/multi-image-video",
       enabled: true,
-      sort: 8
+      sort: 12
     },
     {
       id: "news-agent",
@@ -95,7 +104,7 @@ const LOCAL_HOMEPAGE_CONFIG = {
       imageUrl: "https://image-cq.oss-cn-beijing.aliyuncs.com/新闻播报.png",
       route: "/pages/news-broadcast/news-broadcast",
       enabled: true,
-      sort: 9
+      sort: 13
     },
     {
       id: "customer-service",
@@ -104,7 +113,7 @@ const LOCAL_HOMEPAGE_CONFIG = {
       imageUrl: "https://image-cq.oss-cn-beijing.aliyuncs.com/智能客服智能体.png",
       route: "/pages/customer-service/customer-service",
       enabled: true,
-      sort: 10
+      sort: 14
     },
     {
       id: "openclaw-ceo",
@@ -113,25 +122,25 @@ const LOCAL_HOMEPAGE_CONFIG = {
       imageUrl: "https://image-cq.oss-cn-beijing.aliyuncs.com/ai数智总裁.png",
       route: "/pages/ai-ceo/ai-ceo",
       enabled: true,
-      sort: 11
+      sort: 1
     },
     {
-      id: "ai-quant",
-      title: "AI量化智能体",
-      description: "AI股票量化自主交易",
-      imageUrl: "https://image-cq.oss-cn-beijing.aliyuncs.com/ai-quant.png",
-      route: "/pages/ai-quant/ai-quant",
+      id: "geo-agent",
+      title: "GEO智能体",
+      description: "AI推荐，抢占智能入口",
+      imageUrl: "https://image-cq.oss-cn-beijing.aliyuncs.com/GEO智能体.jpeg",
+      route: "/pages/geo-agent/geo-agent",
       enabled: true,
-      sort: 12
+      sort: 2
     },
     {
-      id: "openclaw-assistant",
-      title: "OpenClaw 智能助手",
-      description: "本地部署、企业方案与智能助手服务",
-      imageUrl: "https://image-cq.oss-cn-beijing.aliyuncs.com/openclaw智能助手.png",
-      route: "/pages/openclaw-assistant/openclaw-assistant",
+      id: "market-insight-agent",
+      title: "市场洞察分析智能体",
+      description: "市场情报与趋势分析",
+      imageUrl: "https://image-cq.oss-cn-beijing.aliyuncs.com/市场洞察分析智能体.jpg",
+      route: "/pages/market-insight-agent/market-insight-agent",
       enabled: true,
-      sort: 13
+      sort: 3
     }
   ],
   serviceButton: {

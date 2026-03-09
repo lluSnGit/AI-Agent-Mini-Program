@@ -451,6 +451,23 @@ export async function persistPaidServiceOrder(input: CreatePaidServiceOrderInput
       return syncedOrder
     }
 
+    const fallbackSynced = await syncServiceOrderToCloud(localOrder)
+    if (fallbackSynced) {
+      const refreshedOrder = await waitForServiceOrderByOrderNo(makeOrderResult.orderNo, 3)
+      if (refreshedOrder) {
+        upsertServiceOrder({
+          ...refreshedOrder,
+          cloudSyncStatus: 'synced'
+        })
+        return refreshedOrder
+      }
+
+      const currentOrder = getServiceOrderById(localOrder.id)
+      if (currentOrder) {
+        return currentOrder
+      }
+    }
+
     return getServiceOrderById(localOrder.id) || localOrder
   } finally {
     wx.hideLoading()

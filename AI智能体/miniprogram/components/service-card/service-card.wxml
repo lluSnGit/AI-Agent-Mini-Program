@@ -1,5 +1,7 @@
 <view class="card" bindtap="onTap">
-  <image class="card-image" src="{{image}}" mode="widthFix" />
+  <view class="card-image-wrap">
+    <image class="card-image" src="{{image}}" mode="aspectFill" />
+  </view>
   <view class="card-content">
     <text class="card-title">{{title}}</text>
     <text class="card-desc">{{description}}</text>

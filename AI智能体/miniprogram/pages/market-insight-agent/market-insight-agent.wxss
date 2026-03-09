@@ -836,19 +836,27 @@ input {
 }
 
 .order-card-header {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
+  min-height: 56rpx;
   margin-bottom: 28rpx;
 }
 
 .order-card-title {
+  width: 100%;
   color: #111827;
   font-size: 34rpx;
   font-weight: 700;
+  text-align: center;
 }
 
 .order-card-close {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
   width: 56rpx;
   height: 56rpx;
   border-radius: 20rpx;
@@ -935,8 +943,13 @@ input {
   width: 100%;
   height: 88rpx;
   border-radius: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-size: 24rpx;
   font-weight: 600;
+  line-height: 88rpx;
+  text-align: center;
   box-shadow: 0 16rpx 40rpx rgba(79, 70, 229, 0.24);
 }
 

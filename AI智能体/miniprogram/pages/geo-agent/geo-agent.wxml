@@ -82,7 +82,7 @@
             <text class="big-price price-highlight">{{price}}</text>
             <text class="price-unit">元</text>
           </view>
-          <view class="price-note">支付成功后会自动生成内部待办和客服二维码</view>
+          <view class="price-note">支付成功后会自动生成内部待办和服务单</view>
           <button class="button-reset primary-button btn-primary" bindtap="openPayment">立即订购 GEO</button>
         </view>
       </view>
@@ -107,7 +107,7 @@
       </button>
       <button class="button-reset bottom-primary-button btn-primary" bindtap="openPayment">
         <text class="bottom-button-icon white-text">WX</text>
-        <text class="bottom-button-text white-text">399 元</text>
+        <text class="bottom-button-text white-text">{{price}} 元</text>
       </button>
     </view>
   </view>

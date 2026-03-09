@@ -1,11 +1,8 @@
 import {
   formatServiceAmount,
   formatServiceTime,
-  getServiceOrderById,
   getServiceOrderStatusText,
   hydrateServiceOrdersFromCloud,
-  listServiceOrders,
-  markServiceOrderQrOpened,
   type ServiceOrderRecord
 } from '../../utils/service-orders'
 
@@ -20,9 +17,6 @@ interface ServiceOrderView {
   todoSummary: string
   customerSummary: string
 }
-
-let pendingOrderId: string | null = null
-let shouldAutoOpenQr = false
 
 function toOrderView(order: ServiceOrderRecord): ServiceOrderView {
   const customerParts = [order.customer.name, order.customer.phone, order.customer.company].filter(Boolean)
@@ -49,23 +43,13 @@ function toOrderView(order: ServiceOrderRecord): ServiceOrderView {
 
 Page({
   data: {
-    orders: [] as ServiceOrderView[],
-    activeOrder: null as ServiceOrderView | null,
-    showQrModal: false
+    orders: [] as ServiceOrderView[]
   },
 
-  onLoad(options?: Record<string, string | undefined>) {
-    pendingOrderId = options?.orderId || null
-    shouldAutoOpenQr = options?.openQr === '1'
-  },
+  onLoad() {},
 
   async onShow() {
     await this.refreshOrders()
-
-    if (shouldAutoOpenQr) {
-      this.openOrderQrById(pendingOrderId || this.data.orders[0]?.id || '')
-      shouldAutoOpenQr = false
-    }
   },
 
   async refreshOrders() {
@@ -76,46 +60,9 @@ Page({
     })
   },
 
-  openQr(e: WechatMiniprogram.TouchEvent) {
-    const orderId = e.currentTarget.dataset.orderId as string | undefined
-    this.openOrderQrById(orderId || '')
-  },
-
-  openOrderQrById(orderId: string) {
-    if (!orderId) {
-      return
-    }
-
-    const order = markServiceOrderQrOpened(orderId) || getServiceOrderById(orderId)
-
-    if (!order) {
-      wx.showToast({
-        title: '\u670d\u52a1\u5355\u4e0d\u5b58\u5728',
-        icon: 'none'
-      })
-      return
-    }
-
-    this.setData({
-      showQrModal: true,
-      activeOrder: toOrderView(order)
-    })
-
-    this.setData({
-      orders: listServiceOrders().map(toOrderView)
-    })
-  },
-
-  closeQr() {
-    this.setData({
-      showQrModal: false
-    })
-  },
-
   copyOrderNo(e: WechatMiniprogram.TouchEvent) {
     const orderNo =
       (e.currentTarget.dataset.orderNo as string | undefined) ||
-      this.data.activeOrder?.orderNo ||
       ''
 
     if (!orderNo) {

@@ -24,10 +24,24 @@ const homepageIndexPath = path.resolve(
   "index",
   "index.ts"
 );
+const homepageConfigPath = path.resolve(
+  __dirname,
+  "..",
+  "..",
+  "AI智能体",
+  "miniprogram",
+  "utils",
+  "homepage-config.js"
+);
 
 function loadHelper() {
   delete require.cache[helperPath];
   return require(helperPath);
+}
+
+function loadHomepageConfig() {
+  delete require.cache[homepageConfigPath];
+  return require(homepageConfigPath);
 }
 
 test("buildHomepagePageData flattens legacy sections into one ordered card list", () => {
@@ -145,6 +159,27 @@ test("homepage index page uses local page-data helper instead of forced remote r
   assert.match(source, /homepage-page-data/);
   assert.doesNotMatch(source, /loadHomepageHeader/);
   assert.doesNotMatch(source, /forceRefresh:\s*true/);
+});
+
+test("local homepage config moves the strategy agents to the front", () => {
+  const { buildHomepagePageData } = loadHelper();
+  const { LOCAL_HOMEPAGE_CONFIG } = loadHomepageConfig();
+
+  const pageData = buildHomepagePageData(LOCAL_HOMEPAGE_CONFIG);
+
+  assert.deepEqual(
+    pageData.cards.slice(0, 3).map((item) => item.id),
+    ["openclaw-ceo", "geo-agent", "market-insight-agent"]
+  );
+});
+
+test("local homepage config does not expose the ai-quant card", () => {
+  const { buildHomepagePageData } = loadHelper();
+  const { LOCAL_HOMEPAGE_CONFIG } = loadHomepageConfig();
+
+  const pageData = buildHomepagePageData(LOCAL_HOMEPAGE_CONFIG);
+
+  assert.equal(pageData.cards.some((item) => item.id === "ai-quant"), false);
 });
 
 test("applyConfigToProject output feeds buildHomepagePageData correctly", async () => {

@@ -221,7 +221,7 @@ Page({
         latestServiceOrder: order
       })
 
-      openServiceOrdersPage(order.id, true)
+      openServiceOrdersPage(order.id)
     } catch (error) {
       console.error('Failed to create OpenClaw service order.', error)
       const message = String((error as { message?: string } | undefined)?.message || '')

@@ -1,6 +1,9 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 const {
+  buildUnifiedOrderParams,
+  extractPaymentOption,
+  summarizeUnifiedOrderResult,
   buildCloudbaseWxpayPayload,
   buildDraft,
   validateOrderEvent
@@ -43,6 +46,70 @@ test('buildCloudbaseWxpayPayload maps draft to template payment api payload', ()
     payer: {
       openid: 'openid-demo'
     }
+  })
+})
+
+test('buildUnifiedOrderParams maps draft to cloud payment payload with callback function', () => {
+  const params = buildUnifiedOrderParams({
+    orderNo: 'AI20260309111111',
+    productName: 'OpenClaw 浜戠杞婚噺鐗?',
+    amountFen: 9900
+  }, {
+    envId: 'cloud1-demo',
+    functionName: 'serviceOrders',
+    subMchId: '1900000001',
+    spbillCreateIp: '127.0.0.1'
+  })
+
+  assert.deepEqual(params, {
+    body: 'OpenClaw 浜戠杞婚噺鐗?',
+    outTradeNo: 'AI20260309111111',
+    spbillCreateIp: '127.0.0.1',
+    totalFee: 9900,
+    envId: 'cloud1-demo',
+    functionName: 'serviceOrders',
+    subMchId: '1900000001'
+  })
+})
+
+test('extractPaymentOption supports nested unified order payloads', () => {
+  const payment = extractPaymentOption({
+    result: {
+      data: {
+        timestamp: '1741516801',
+        nonceStr: 'nonce-demo',
+        packageVal: 'prepay_id=wx456',
+        paySign: 'signature-demo'
+      }
+    }
+  })
+
+  assert.deepEqual(payment, {
+    timeStamp: '1741516801',
+    nonceStr: 'nonce-demo',
+    package: 'prepay_id=wx456',
+    paySign: 'signature-demo'
+  })
+})
+
+test('summarizeUnifiedOrderResult returns useful diagnostics', () => {
+  const summary = summarizeUnifiedOrderResult({
+    errCode: -1,
+    errMsg: 'demo',
+    result: {
+      code: 'FAIL'
+    }
+  })
+
+  assert.deepEqual(summary, {
+    keys: ['errCode', 'errMsg', 'result'],
+    errCode: -1,
+    errMsg: 'demo',
+    code: null,
+    message: null,
+    returnCode: null,
+    returnMsg: null,
+    resultKeys: ['code']
   })
 })
 

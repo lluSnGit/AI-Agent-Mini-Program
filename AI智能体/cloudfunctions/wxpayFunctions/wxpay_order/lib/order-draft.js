@@ -57,6 +57,121 @@ function buildDraft(event = {}, openid = '', now = Date.now()) {
   }
 }
 
+function buildUnifiedOrderParams(draft, options = {}) {
+  const params = {
+    body: draft.productName,
+    outTradeNo: draft.orderNo,
+    spbillCreateIp: options.spbillCreateIp || '127.0.0.1',
+    totalFee: draft.amountFen,
+    envId: options.envId,
+    functionName: options.functionName || 'serviceOrders'
+  }
+
+  if (options.subMchId) {
+    params.subMchId = options.subMchId
+  }
+
+  return params
+}
+
+function isPlainObject(value) {
+  return !!value && typeof value === 'object' && !Array.isArray(value)
+}
+
+function normalizePaymentOption(value) {
+  if (!isPlainObject(value)) {
+    return null
+  }
+
+  const timeStamp = toTrimmed(value.timeStamp || value.timestamp || value.time_stamp)
+  const nonceStr = toTrimmed(value.nonceStr || value.noncestr || value.nonce_str)
+  const packageValue = toTrimmed(
+    value.package || value.packageVal || value.packageValue || value.package_value || value.packageStr
+  )
+  const paySign = toTrimmed(value.paySign || value.paysign || value.pay_sign)
+  const signType = toTrimmed(value.signType || value.sign_type)
+
+  if (!timeStamp || !nonceStr || !packageValue || !paySign) {
+    return null
+  }
+
+  return {
+    timeStamp,
+    nonceStr,
+    package: packageValue,
+    paySign,
+    ...(signType ? { signType } : {})
+  }
+}
+
+function extractPaymentOption(payload) {
+  const queue = [payload]
+  const visited = new Set()
+
+  while (queue.length > 0) {
+    const current = queue.shift()
+    if (!isPlainObject(current) || visited.has(current)) {
+      continue
+    }
+
+    visited.add(current)
+
+    const normalized = normalizePaymentOption(current)
+    if (normalized) {
+      return normalized
+    }
+
+    if (isPlainObject(current.payment)) {
+      queue.push(current.payment)
+    }
+    if (isPlainObject(current.result)) {
+      queue.push(current.result)
+    }
+    if (isPlainObject(current.data)) {
+      queue.push(current.data)
+    }
+    if (isPlainObject(current.res)) {
+      queue.push(current.res)
+    }
+  }
+
+  return null
+}
+
+function summarizeUnifiedOrderResult(payload) {
+  if (!isPlainObject(payload)) {
+    return {
+      type: typeof payload,
+      value: payload ?? null
+    }
+  }
+
+  const summary = {
+    keys: Object.keys(payload).sort(),
+    errCode: payload.errCode ?? null,
+    errMsg: payload.errMsg ?? null,
+    code: payload.code ?? null,
+    message: payload.message ?? null,
+    returnCode: payload.returnCode ?? null,
+    returnMsg: payload.returnMsg ?? null
+  }
+
+  if (isPlainObject(payload.payment)) {
+    summary.paymentKeys = Object.keys(payload.payment).sort()
+  }
+  if (isPlainObject(payload.result)) {
+    summary.resultKeys = Object.keys(payload.result).sort()
+  }
+  if (isPlainObject(payload.data)) {
+    summary.dataKeys = Object.keys(payload.data).sort()
+  }
+  if (isPlainObject(payload.res)) {
+    summary.resKeys = Object.keys(payload.res).sort()
+  }
+
+  return summary
+}
+
 function buildCloudbaseWxpayPayload(draft) {
   return {
     description: draft.productName,
@@ -72,6 +187,9 @@ function buildCloudbaseWxpayPayload(draft) {
 }
 
 module.exports = {
+  buildUnifiedOrderParams,
+  extractPaymentOption,
+  summarizeUnifiedOrderResult,
   buildCloudbaseWxpayPayload,
   buildDraft,
   validateOrderEvent

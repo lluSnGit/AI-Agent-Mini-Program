@@ -265,7 +265,7 @@ Page({
         }
       })
 
-      openServiceOrdersPage(order.id, true)
+      openServiceOrdersPage(order.id)
     } catch (error) {
       console.error('Failed to create market insight service order.', error)
       const message = String((error as { message?: string } | undefined)?.message || '')
