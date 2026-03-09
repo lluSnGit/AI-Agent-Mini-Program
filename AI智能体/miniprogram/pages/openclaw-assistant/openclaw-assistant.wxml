@@ -1,0 +1,133 @@
+<scroll-view class="page" scroll-y enhanced show-scrollbar="{{false}}">
+  <view class="container">
+    <view class="header fade-up">
+      <text class="header-title">OpenClaw</text>
+      <text class="header-highlight">告别琐碎工作，让 AI 成为真正的助手</text>
+      <text class="header-subtitle">支付后会自动生成服务单与人工跟进入口</text>
+    </view>
+
+    <view class="plan-grid fade-up">
+      <view
+        wx:for="{{plans}}"
+        wx:key="key"
+        class="plan-card card-white {{item.recommended ? 'plan-card-recommended' : ''}}"
+        data-plan-key="{{item.key}}"
+        bindtap="openPayment"
+      >
+        <view wx:if="{{item.recommended}}" class="recommend-tag">HOT</view>
+        <view class="plan-head">
+          <view class="icon-box plan-icon">
+            <image class="plan-icon-image" src="{{item.iconUrl}}" mode="aspectFit" />
+          </view>
+          <text class="plan-badge">{{item.badge}}</text>
+          <view class="plan-price-row">
+            <text class="plan-price price-highlight">{{item.price}}</text>
+            <text class="plan-price-unit">元</text>
+          </view>
+        </view>
+
+        <view class="plan-feature-list">
+          <view wx:for="{{item.features}}" wx:key="*this" class="service-item">{{item}}</view>
+        </view>
+
+        <view class="plan-action {{item.recommended ? 'btn-primary plan-action-primary' : 'tag'}}">点击支付</view>
+      </view>
+    </view>
+
+    <service-order-entry order="{{latestServiceOrder}}" />
+
+    <view class="section fade-up">
+      <view class="section-title-row">
+        <view class="section-bar"></view>
+        <text class="section-title">Pain Points</text>
+      </view>
+
+      <view class="section-stack">
+        <view wx:for="{{painPoints}}" wx:key="key" class="pain-card card-white">
+          <view class="pain-section pain-section-problem">
+            <view class="pain-icon pain-icon-problem">{{item.problemIcon}}</view>
+            <text class="pain-text pain-text-problem">{{item.problem}}</text>
+          </view>
+          <view class="pain-section pain-section-solution">
+            <view class="pain-icon pain-icon-solution">{{item.solutionIcon}}</view>
+            <text class="pain-text pain-text-solution">{{item.solution}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="section fade-up">
+      <view class="section-title-row">
+        <view class="section-bar"></view>
+        <text class="section-title">Solutions</text>
+      </view>
+
+      <view class="section-stack">
+        <view wx:for="{{solutions}}" wx:key="key" class="solution-card card-white solution-highlight">
+          <view class="solution-row">
+            <view class="icon-box solution-icon">{{item.icon}}</view>
+            <view class="solution-body">
+              <view class="solution-head">
+                <text class="solution-title">{{item.title}}</text>
+                <text class="solution-tag">{{item.tag}}</text>
+              </view>
+              <text class="solution-desc">{{item.description}}</text>
+              <text class="solution-emphasis">{{item.emphasis}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="footer fade-up">
+      <view class="footer-brand-row">
+        <view class="footer-brand-icon">AI</view>
+        <text class="footer-brand-name">星链云链数字科技</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{showPaymentModal}}" class="payment-modal" bindtap="closePayment" catchtouchmove="preventTouchMove">
+    <view class="payment-card payment-content" catchtap="preventTap">
+      <view class="payment-header">
+        <view class="payment-header-row">
+          <text class="payment-header-title">确认订单</text>
+          <view class="payment-close" bindtap="closePayment">x</view>
+        </view>
+        <view class="payment-order-summary">
+          <text class="payment-order-label">{{selectedPlanName}}</text>
+          <view class="payment-order-price-row">
+            <text class="payment-order-price">{{selectedPlanPrice}}</text>
+            <text class="payment-order-unit">元</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="payment-body">
+        <text class="payment-body-title">选择支付方式</text>
+        <view class="payment-option-list">
+          <view
+            wx:for="{{paymentMethods}}"
+            wx:key="key"
+            class="payment-option {{selectedPaymentMethod === item.key ? 'selected' : ''}}"
+            data-method="{{item.key}}"
+            bindtap="selectPaymentMethod"
+          >
+            <view class="payment-method-icon {{item.key === 'wechat' ? 'wechat-icon-bg' : 'alipay-icon-bg'}}">{{item.icon}}</view>
+            <view class="payment-method-content">
+              <text class="payment-method-label">{{item.label}}</text>
+              <text class="payment-method-tip">{{item.tip}}</text>
+            </view>
+            <view class="payment-radio {{selectedPaymentMethod === item.key ? 'payment-radio-active' : ''}}">
+              <view wx:if="{{selectedPaymentMethod === item.key}}" class="payment-radio-dot"></view>
+            </view>
+          </view>
+        </view>
+
+        <button class="button-reset btn-primary payment-submit" bindtap="confirmPay">立即支付</button>
+      </view>
+    </view>
+  </view>
+
+  <floating-cs />
+</scroll-view>

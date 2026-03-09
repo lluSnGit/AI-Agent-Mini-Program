@@ -1,0 +1,236 @@
+<view class="market-page">
+  <view class="main-container">
+    <view class="hero-section">
+      <view class="hero-content fade-in">
+        <view class="hero-tag glass">
+          <view class="hero-tag-dot"></view>
+          <view class="hero-tag-text">AI Insight</view>
+        </view>
+
+        <view class="hero-title">
+          <text class="text-gradient">市场洞察</text>
+          <text class="hero-title-secondary">分析智能体</text>
+        </view>
+
+        <view class="hero-desc">
+          用 AI 提供市场情报、竞品动态、报告输出和人工跟进服务。
+        </view>
+      </view>
+    </view>
+
+    <view class="price-section">
+      <view class="fade-in">
+        <view class="price-card price-tag">
+          <view class="price-orb price-orb-top"></view>
+          <view class="price-orb price-orb-bottom"></view>
+
+          <view class="price-card-content">
+            <view class="price-top-row">
+              <view class="price-plan-tag">本地部署版</view>
+            </view>
+
+            <view class="price-main">
+              <view class="price-main-row">
+                <text class="price-current">￥1588</text>
+                <text class="price-original">￥2988</text>
+              </view>
+              <view class="price-lifetime">一次购买，人工跟进交付</view>
+            </view>
+
+            <view class="price-feature-list">
+              <view class="price-feature-item">
+                <text class="price-feature-check">OK</text>
+                <text>核心分析模块</text>
+              </view>
+              <view class="price-feature-item">
+                <text class="price-feature-check">OK</text>
+                <text>支付后自动生成服务单</text>
+              </view>
+              <view class="price-feature-item">
+                <text class="price-feature-check">OK</text>
+                <text>可随时重新打开人工客服二维码</text>
+              </view>
+            </view>
+
+            <button class="button-reset price-buy-button ripple" bindtap="openOrderModal">在线订购</button>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <service-order-entry order="{{latestServiceOrder}}" />
+
+    <view class="section features-section">
+      <view class="fade-in">
+        <view class="section-head">
+          <view class="section-head-icon section-head-primary">F</view>
+          <view>
+            <view class="section-title">Feature Modules</view>
+            <view class="section-subtitle">覆盖情报监测、报告输出与交付跟进</view>
+          </view>
+        </view>
+
+        <view class="feature-module-list">
+          <block wx:for="{{featureModules}}" wx:key="title">
+            <view class="feature-module-card card-hover">
+              <view class="feature-module-row">
+                <view class="feature-module-icon {{item.iconClass}}">{{item.icon}}</view>
+                <view class="feature-module-content">
+                  <view class="feature-module-title">{{item.title}}</view>
+                  <view class="feature-module-desc">{{item.description}}</view>
+                  <view class="feature-module-tags">
+                    <block wx:for="{{item.tags}}" wx:key="*this">
+                      <view class="feature-tag">{{item}}</view>
+                    </block>
+                  </view>
+                </view>
+              </view>
+            </view>
+          </block>
+        </view>
+      </view>
+    </view>
+
+    <view class="section pains-section">
+      <view class="fade-in">
+        <view class="section-head">
+          <view class="section-head-icon section-head-amber">P</view>
+          <view>
+            <view class="section-title">Pain Points</view>
+            <view class="section-subtitle">传统方案 vs AI 方案</view>
+          </view>
+        </view>
+
+        <view class="pain-tabs">
+          <button class="button-reset pain-tab {{activePainTab === 'traditional' ? 'pain-tab-active-traditional' : ''}}" data-tab="traditional" bindtap="switchPainTab">Traditional</button>
+          <button class="button-reset pain-tab {{activePainTab === 'solution' ? 'pain-tab-active-solution' : ''}}" data-tab="solution" bindtap="switchPainTab">AI Solution</button>
+        </view>
+
+        <view wx:if="{{activePainTab === 'traditional'}}" class="tab-content pain-list">
+          <block wx:for="{{traditionalPains}}" wx:key="title">
+            <view class="pain-card-item {{item.borderClass}}">
+              <view class="pain-card-head">
+                <view class="pain-card-icon {{item.iconClass}}">{{item.icon}}</view>
+                <view class="pain-card-title">{{item.title}}</view>
+              </view>
+              <view class="pain-card-desc">{{item.description}}</view>
+            </view>
+          </block>
+        </view>
+
+        <view wx:if="{{activePainTab === 'solution'}}" class="tab-content pain-list">
+          <block wx:for="{{solutionPains}}" wx:key="title">
+            <view class="pain-card-item {{item.borderClass}}">
+              <view class="pain-card-head">
+                <view class="pain-card-icon {{item.iconClass}}">{{item.icon}}</view>
+                <view class="pain-card-title">{{item.title}}</view>
+              </view>
+              <view class="pain-card-desc">
+                {{item.descriptionPrefix}}
+                <text class="pain-highlight">{{item.highlight}}</text>
+                {{item.descriptionSuffix}}
+              </view>
+              <view class="progress-track">
+                <view class="progress-bar {{item.progressClass}}" style="width: {{item.progress}}%;"></view>
+              </view>
+            </view>
+          </block>
+        </view>
+      </view>
+    </view>
+
+    <view class="section scenarios-section">
+      <view class="fade-in">
+        <view class="section-head">
+          <view class="section-head-icon section-head-cyan">S</view>
+          <view>
+            <view class="section-title">Scenarios</view>
+            <view class="section-subtitle">用于市场、销售、项目立项和客户沟通</view>
+          </view>
+        </view>
+
+        <view class="scenario-grid">
+          <block wx:for="{{scenarios}}" wx:key="title">
+            <view class="scenario-card card-hover">
+              <view class="scenario-icon {{item.iconClass}}">{{item.icon}}</view>
+              <view class="scenario-title">{{item.title}}</view>
+              <view class="scenario-desc">{{item.description}}</view>
+            </view>
+          </block>
+        </view>
+      </view>
+    </view>
+
+    <view class="section standards-section">
+      <view class="fade-in">
+        <view class="section-head">
+          <view class="section-head-icon section-head-emerald">D</view>
+          <view>
+            <view class="section-title">Delivery</view>
+            <view class="section-subtitle">支付后自动开启内部待办与人工客服对接</view>
+          </view>
+        </view>
+
+        <view class="glass-strong standards-card">
+          <block wx:for="{{serviceStandards}}" wx:key="title">
+            <view class="standard-row">
+              <view class="standard-icon {{item.iconClass}}">{{item.icon}}</view>
+              <view class="standard-content">
+                <view class="standard-title">{{item.title}}</view>
+                <view class="standard-desc">{{item.description}}</view>
+                <view wx:if="{{item.formatTags}}" class="standard-format-tags">
+                  <block wx:for="{{item.formatTags}}" wx:key="*this">
+                    <view class="standard-format-tag">{{item}}</view>
+                  </block>
+                </view>
+              </view>
+            </view>
+          </block>
+        </view>
+      </view>
+    </view>
+
+    <view class="page-footer">
+      <view class="footer-brand-row">
+        <view class="footer-brand-icon">AI</view>
+        <view class="footer-brand-name">星链云链数字科技</view>
+      </view>
+      <view class="footer-desc">从需求诊断、系统部署到交付跟进的全流程服务</view>
+    </view>
+  </view>
+
+  <view wx:if="{{showOrderModal}}" class="order-modal" bindtap="hideOrderModal" catchtouchmove="preventTouchMove">
+    <view class="order-card" catchtap="preventTap">
+      <view class="order-card-header">
+        <view class="order-card-title">在线订购</view>
+        <view class="order-card-close" bindtap="hideOrderModal">x</view>
+      </view>
+
+      <view class="order-product-card">
+        <view>
+          <view class="order-product-label">本地部署版</view>
+          <view class="order-product-price">￥1588</view>
+        </view>
+        <view class="order-product-icon">AI</view>
+      </view>
+
+      <view class="order-form">
+        <view class="form-item">
+          <view class="form-label">您的姓名</view>
+          <input class="form-input" value="{{orderForm.name}}" data-field="name" placeholder="请输入姓名" bindinput="handleInput" />
+        </view>
+        <view class="form-item">
+          <view class="form-label">联系电话</view>
+          <input class="form-input" value="{{orderForm.phone}}" data-field="phone" type="number" placeholder="请输入手机号" bindinput="handleInput" />
+        </view>
+        <view class="form-item">
+          <view class="form-label">企业名称</view>
+          <input class="form-input" value="{{orderForm.company}}" data-field="company" placeholder="请输入企业名称" bindinput="handleInput" />
+        </view>
+        <button class="button-reset btn-primary order-submit-button ripple" bindtap="submitOrder">确认订购</button>
+      </view>
+    </view>
+  </view>
+
+  <floating-cs />
+</view>

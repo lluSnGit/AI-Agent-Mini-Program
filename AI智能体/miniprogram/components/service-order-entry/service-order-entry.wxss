@@ -1,0 +1,63 @@
+.service-entry-card {
+  margin-top: 32rpx;
+  padding: 32rpx;
+  border-radius: 28rpx;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.12) 0%, rgba(56, 189, 248, 0.18) 100%);
+  border: 2rpx solid rgba(14, 165, 233, 0.18);
+  box-shadow: 0 18rpx 48rpx rgba(14, 165, 233, 0.12);
+}
+
+.service-entry-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 44rpx;
+  padding: 0 20rpx;
+  border-radius: 999rpx;
+  background: rgba(3, 105, 161, 0.12);
+  color: #0369a1;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.service-entry-title {
+  margin-top: 20rpx;
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.service-entry-desc {
+  margin-top: 16rpx;
+  font-size: 24rpx;
+  line-height: 1.7;
+  color: #334155;
+}
+
+.service-entry-actions {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 28rpx;
+}
+
+.service-entry-primary,
+.service-entry-secondary {
+  flex: 1;
+  height: 84rpx;
+  border-radius: 22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26rpx;
+  font-weight: 700;
+}
+
+.service-entry-primary {
+  background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+  color: #ffffff;
+}
+
+.service-entry-secondary {
+  background: rgba(255, 255, 255, 0.78);
+  color: #0f172a;
+  border: 2rpx solid rgba(148, 163, 184, 0.24);
+}

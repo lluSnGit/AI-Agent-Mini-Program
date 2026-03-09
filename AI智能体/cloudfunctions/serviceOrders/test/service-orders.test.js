@@ -10,6 +10,11 @@ const {
   mergeAdminBackendOrderResult,
   buildTodoDocument
 } = require('../lib/order-documents')
+const {
+  isPaymentSuccessEvent,
+  normalizePaymentCallback,
+  buildPaidOrderFromDraft
+} = require('../lib/payment-callback')
 
 test('buildCreatePaidOrderPayload maps payment success payload for admin backend', () => {
   const payload = buildCreatePaidOrderPayload({
@@ -122,4 +127,41 @@ test('mergeAdminBackendOrderResult keeps backend todo as cloud order source of t
   assert.equal(merged.status, 'processing')
   assert.equal(todoDocument.assignedTo, 'operator.a')
   assert.equal(todoDocument.processedNote, '已联系客户')
+})
+
+test('payment callback helpers normalize success event and build fallback order', () => {
+  const event = {
+    event_type: 'TRANSACTION.SUCCESS',
+    resource: {
+      out_trade_no: 'AI202603090010',
+      transaction_id: '4200000000001',
+      amount: {
+        total: 9900
+      },
+      payer: {
+        openid: 'openid-demo'
+      }
+    }
+  }
+
+  const callback = normalizePaymentCallback(event)
+  const fallbackOrder = buildPaidOrderFromDraft({
+    orderNo: 'AI202603090010',
+    serviceOrderId: 'svc_AI202603090010',
+    source: 'openclaw-assistant',
+    productName: 'OpenClaw 云端轻量版',
+    amount: 99,
+    amountFen: 9900,
+    customerOpenId: 'openid-demo',
+    customer: {
+      name: '张三'
+    }
+  }, callback)
+
+  assert.equal(isPaymentSuccessEvent(event), true)
+  assert.equal(callback.orderNo, 'AI202603090010')
+  assert.equal(callback.transactionId, '4200000000001')
+  assert.equal(fallbackOrder.id, 'svc_AI202603090010')
+  assert.equal(fallbackOrder.todo.id, 'todo_AI202603090010')
+  assert.equal(fallbackOrder.customer.name, '张三')
 })

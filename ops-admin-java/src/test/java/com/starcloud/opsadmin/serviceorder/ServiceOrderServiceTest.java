@@ -85,4 +85,36 @@ class ServiceOrderServiceTest {
     assertThat(service.getTodo(created.getTodoId()).getStatus()).isEqualTo(ServiceOrderService.TODO_STATUS_PROCESSING);
     assertThat(service.listOrders().get(0).getStatus()).isEqualTo(ServiceOrderService.ORDER_STATUS_PROCESSING);
   }
+
+  @Test
+  void createPaidOrderIsIdempotentByOrderNo() {
+    ServiceOrderStorageProperties properties = new ServiceOrderStorageProperties();
+    properties.setStorageDir(tempDir.toString());
+
+    ServiceOrderFileStore fileStore = new ServiceOrderFileStore(new ObjectMapper(), properties);
+    ServiceOrderService service = new ServiceOrderService(fileStore);
+
+    CreatePaidServiceOrderRequest first = new CreatePaidServiceOrderRequest();
+    first.setOrderNo("AI202603090008");
+    first.setSource("geo-agent");
+    first.setProductName("GEO智能体服务");
+    first.setAmount(399);
+    first.setPaidAt(1741516800000L);
+
+    PaidServiceOrderResult created = service.createPaidOrder(first);
+
+    CreatePaidServiceOrderRequest duplicate = new CreatePaidServiceOrderRequest();
+    duplicate.setOrderNo("AI202603090008");
+    duplicate.setSource("geo-agent");
+    duplicate.setProductName("GEO智能体服务");
+    duplicate.setAmount(399);
+    duplicate.setPaidAt(1741516805000L);
+
+    PaidServiceOrderResult repeated = service.createPaidOrder(duplicate);
+
+    assertThat(repeated.getOrderId()).isEqualTo(created.getOrderId());
+    assertThat(repeated.getTodoId()).isEqualTo(created.getTodoId());
+    assertThat(service.listOrders()).hasSize(1);
+    assertThat(service.listTodos()).hasSize(1);
+  }
 }

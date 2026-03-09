@@ -1,0 +1,154 @@
+<view class="geo-page">
+  <view class="bg-orb orb-top"></view>
+  <view class="bg-orb orb-bottom"></view>
+
+  <view class="page-shell">
+    <view class="page-container">
+      <view class="fade-up hero-section">
+        <view class="hero-title">GEO</view>
+        <view class="hero-subtitle price-highlight">让 AI 更愿意推荐你的企业</view>
+        <view class="hero-desc">
+          <text>面向 AI 问答与推荐场景的企业内容升级服务</text>
+          <text>支付成功后自动生成服务单，由内部人员持续跟进</text>
+        </view>
+      </view>
+
+      <view class="fade-up section-block">
+        <view class="section-title-row">
+          <view class="section-bar"></view>
+          <view class="section-title">Compare</view>
+        </view>
+
+        <view class="compare-grid">
+          <block wx:for="{{compareCards}}" wx:key="key">
+            <view class="card-white compare-card {{item.cardClass}}">
+              <view class="compare-title {{item.cardClass === 'new' ? 'compare-title-primary' : ''}}">{{item.title}}</view>
+              <view class="compare-list">
+                <block wx:for="{{item.items}}" wx:key="text" wx:for-item="compareItem">
+                  <view class="compare-item">
+                    <view class="compare-icon {{compareItem.iconClass}}">{{compareItem.icon}}</view>
+                    <view class="compare-text {{compareItem.textClass}}">{{compareItem.text}}</view>
+                  </view>
+                </block>
+              </view>
+              <view wx:if="{{item.cardClass === 'new'}}" class="future-badge">AI</view>
+            </view>
+          </block>
+        </view>
+      </view>
+
+      <view class="fade-up section-block">
+        <view class="section-title-row">
+          <view class="section-bar"></view>
+          <view class="section-title">Solutions</view>
+        </view>
+
+        <view class="solution-list">
+          <block wx:for="{{solutions}}" wx:key="title">
+            <view class="card-white solution-highlight solution-card">
+              <view class="solution-edge"></view>
+              <view class="solution-icon">{{item.icon}}</view>
+              <view class="solution-content">
+                <view class="solution-title">{{item.title}}</view>
+                <view class="solution-desc">{{item.description}}</view>
+              </view>
+            </view>
+          </block>
+        </view>
+      </view>
+
+      <view class="fade-up section-block">
+        <view class="section-title-row">
+          <view class="section-bar"></view>
+          <view class="section-title">Features</view>
+        </view>
+
+        <view class="feature-grid">
+          <block wx:for="{{features}}" wx:key="title">
+            <view class="card-white feature-card">
+              <view class="icon-box feature-icon">{{item.icon}}</view>
+              <view class="feature-title">{{item.title}}</view>
+              <view class="feature-desc">{{item.description}}</view>
+            </view>
+          </block>
+        </view>
+      </view>
+
+      <view class="fade-up section-block last-section">
+        <view class="card-white price-card">
+          <view class="price-card-line"></view>
+          <view class="price-label">在线订购</view>
+          <view class="price-row">
+            <text class="big-price price-highlight">{{price}}</text>
+            <text class="price-unit">元</text>
+          </view>
+          <view class="price-note">支付成功后会自动生成内部待办和客服二维码</view>
+          <button class="button-reset primary-button btn-primary" bindtap="openPayment">立即订购 GEO</button>
+        </view>
+      </view>
+
+      <service-order-entry order="{{latestServiceOrder}}" />
+
+      <view class="fade-up footer-block">
+        <view class="footer-brand-row">
+          <view class="footer-brand-icon">AI</view>
+          <view class="footer-brand-name">星链云链数字科技</view>
+        </view>
+        <text class="footer-brand-desc">让企业成为 AI 的知识节点</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="bottom-bar">
+    <view class="bottom-bar-inner">
+      <button class="button-reset bottom-secondary-button" bindtap="makeCall">
+        <text class="bottom-button-icon">TEL</text>
+        <text class="bottom-button-text">免费咨询</text>
+      </button>
+      <button class="button-reset bottom-primary-button btn-primary" bindtap="openPayment">
+        <text class="bottom-button-icon white-text">WX</text>
+        <text class="bottom-button-text white-text">399 元</text>
+      </button>
+    </view>
+  </view>
+
+  <view wx:if="{{showPaymentModal}}" class="payment-modal" bindtap="closePayment" catchtouchmove="preventTouchMove">
+    <view class="payment-card payment-modal-content" catchtap="preventTap">
+      <view class="payment-header">
+        <view class="payment-header-row">
+          <view class="payment-header-title">确认订单</view>
+          <view class="payment-close" bindtap="closePayment">x</view>
+        </view>
+        <view class="payment-summary">
+          <view class="payment-summary-label">GEO 服务</view>
+          <view class="payment-summary-price-row">
+            <text class="payment-summary-price">{{price}}</text>
+            <text class="payment-summary-unit">元</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="payment-body">
+        <view class="payment-body-title">选择支付方式</view>
+        <view class="payment-option-list">
+          <block wx:for="{{paymentMethods}}" wx:key="key">
+            <view class="payment-option {{selectedPaymentMethod === item.key ? 'selected' : ''}}" data-method="{{item.key}}" bindtap="selectPaymentMethod">
+              <view class="payment-method-icon {{item.iconClass}}">{{item.icon}}</view>
+              <view class="payment-method-content">
+                <view class="payment-method-label">{{item.label}}</view>
+                <view class="payment-method-tip">{{item.tip}}</view>
+              </view>
+              <view class="payment-check-outer {{selectedPaymentMethod === item.key ? 'payment-check-active' : ''}}">
+                <view class="payment-check-inner {{selectedPaymentMethod === item.key ? 'payment-check-inner-visible' : ''}}"></view>
+              </view>
+            </view>
+          </block>
+        </view>
+
+        <button class="button-reset primary-button btn-primary payment-submit" bindtap="confirmPay">立即支付</button>
+      </view>
+    </view>
+  </view>
+
+  <floating-cs />
+</view>

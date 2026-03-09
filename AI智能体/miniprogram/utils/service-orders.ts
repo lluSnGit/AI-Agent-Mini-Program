@@ -10,6 +10,7 @@ export interface ServiceCustomerInfo {
   name?: string
   phone?: string
   company?: string
+  wechatNo?: string
 }
 
 export interface ServiceTodoRecord {
@@ -54,6 +55,22 @@ interface CreatePaidOrderCloudResponse {
   orderId?: string
   todoId?: string
   order?: ServiceOrderRecord
+}
+
+interface MakeOrderCloudResponse {
+  orderNo?: string
+  orderId?: string
+  payment?: WechatMiniprogram.RequestPaymentOption
+}
+
+interface ServiceOrderByOrderNoCloudResponse {
+  order?: ServiceOrderRecord | null
+}
+
+interface LocalPaidOrderSeed {
+  orderNo?: string
+  orderId?: string
+  paidAt?: number
 }
 
 type ServiceOrderUpdater = (order: ServiceOrderRecord) => ServiceOrderRecord
@@ -166,10 +183,46 @@ export function openServiceOrdersPage(orderId?: string, openQr: boolean = false)
   )
 }
 
-export function createPaidServiceOrder(input: CreatePaidServiceOrderInput): ServiceOrderRecord {
-  const now = Date.now()
-  const orderNo = buildOrderNo(now)
-  const orderId = createId('svc')
+function sleep(duration: number) {
+  return new Promise((resolve) => {
+    setTimeout(resolve, duration)
+  })
+}
+
+function getErrorMessage(error: unknown): string {
+  if (typeof error === 'string') {
+    return error
+  }
+
+  if (error && typeof error === 'object' && 'errMsg' in error) {
+    return String((error as { errMsg?: unknown }).errMsg || '')
+  }
+
+  if (error && typeof error === 'object' && 'message' in error) {
+    return String((error as { message?: unknown }).message || '')
+  }
+
+  return ''
+}
+
+function isPaymentCancelled(error: unknown): boolean {
+  return getErrorMessage(error).toLowerCase().includes('cancel')
+}
+
+function requestWechatPayment(payment: WechatMiniprogram.RequestPaymentOption): Promise<void> {
+  return new Promise((resolve, reject) => {
+    wx.requestPayment({
+      ...payment,
+      success: () => resolve(),
+      fail: (error) => reject(error)
+    })
+  })
+}
+
+export function createPaidServiceOrder(input: CreatePaidServiceOrderInput, seed: LocalPaidOrderSeed = {}): ServiceOrderRecord {
+  const now = seed.paidAt || Date.now()
+  const orderNo = seed.orderNo || buildOrderNo(now)
+  const orderId = seed.orderId || createId('svc')
   const todoId = createId('todo')
 
   return {
@@ -269,12 +322,82 @@ export async function syncServiceOrderToCloud(order: ServiceOrderRecord): Promis
 }
 
 export async function persistPaidServiceOrder(input: CreatePaidServiceOrderInput): Promise<ServiceOrderRecord> {
-  const order = createPaidServiceOrder(input)
+  wx.showLoading({
+    title: '\u6b63\u5728\u521b\u5efa\u8ba2\u5355',
+    mask: true
+  })
 
-  upsertServiceOrder(order)
-  await syncServiceOrderToCloud(order)
+  let makeOrderResult: MakeOrderCloudResponse
 
-  return getServiceOrderById(order.id) || order
+  try {
+    makeOrderResult = await callCloudFunction<MakeOrderCloudResponse>('makeOrder', input)
+  } finally {
+    wx.hideLoading()
+  }
+
+  if (!makeOrderResult.orderNo || !makeOrderResult.orderId || !makeOrderResult.payment) {
+    throw new Error('INVALID_PAYMENT_ORDER_RESPONSE')
+  }
+
+  try {
+    await requestWechatPayment(makeOrderResult.payment)
+  } catch (error) {
+    if (isPaymentCancelled(error)) {
+      throw new Error('PAYMENT_CANCELLED')
+    }
+
+    throw error
+  }
+
+  const localOrder = createPaidServiceOrder(input, {
+    orderNo: makeOrderResult.orderNo,
+    orderId: makeOrderResult.orderId,
+    paidAt: Date.now()
+  })
+
+  upsertServiceOrder(localOrder)
+
+  wx.showLoading({
+    title: '\u6b63\u5728\u786e\u8ba4\u652f\u4ed8',
+    mask: true
+  })
+
+  try {
+    const syncedOrder = await waitForServiceOrderByOrderNo(makeOrderResult.orderNo)
+    if (syncedOrder) {
+      upsertServiceOrder({
+        ...syncedOrder,
+        cloudSyncStatus: 'synced'
+      })
+      return syncedOrder
+    }
+
+    return getServiceOrderById(localOrder.id) || localOrder
+  } finally {
+    wx.hideLoading()
+  }
+}
+
+async function fetchMyServiceOrderByOrderNo(orderNo: string): Promise<ServiceOrderRecord | null> {
+  const response = await callCloudFunction<ServiceOrderByOrderNoCloudResponse>('serviceOrders', {
+    action: 'getMyOrderByOrderNo',
+    orderNo
+  })
+
+  return response.order || null
+}
+
+async function waitForServiceOrderByOrderNo(orderNo: string, attempts: number = 8): Promise<ServiceOrderRecord | null> {
+  for (let index = 0; index < attempts; index += 1) {
+    const order = await fetchMyServiceOrderByOrderNo(orderNo)
+    if (order) {
+      return order
+    }
+
+    await sleep(1000)
+  }
+
+  return null
 }
 
 export async function hydrateServiceOrdersFromCloud(): Promise<ServiceOrderRecord[]> {

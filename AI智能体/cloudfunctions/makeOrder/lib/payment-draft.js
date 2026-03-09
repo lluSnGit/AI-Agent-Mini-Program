@@ -1,0 +1,85 @@
+function pad(value) {
+  return String(value).padStart(2, '0')
+}
+
+function randomPart() {
+  return Math.random().toString(36).slice(2, 8)
+}
+
+function buildOrderNo(timestamp = Date.now()) {
+  const now = new Date(timestamp)
+  return `AI${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}${Math.floor(Math.random() * 90 + 10)}`
+}
+
+function normalizeCustomer(customer = {}) {
+  return {
+    name: toNullableTrimmed(customer.name),
+    phone: toNullableTrimmed(customer.phone),
+    company: toNullableTrimmed(customer.company),
+    wechatNo: toNullableTrimmed(customer.wechatNo)
+  }
+}
+
+function buildPaymentDraft(input = {}, openid = '', now = Date.now()) {
+  const orderNo = buildOrderNo(now)
+  const amount = Number(input.amount || 0)
+
+  return {
+    id: orderNo,
+    orderNo,
+    serviceOrderId: `svc_${orderNo}`,
+    source: input.source,
+    productName: input.productName,
+    amount,
+    amountFen: Number.isFinite(amount) ? Math.round(amount * 100) : 0,
+    customerOpenId: openid,
+    customer: normalizeCustomer(input.customer),
+    status: 'created',
+    createdAt: now,
+    updatedAt: now
+  }
+}
+
+function buildUnifiedOrderParams(draft, options = {}) {
+  const params = {
+    body: draft.productName,
+    outTradeNo: draft.orderNo,
+    spbillCreateIp: options.spbillCreateIp || '127.0.0.1',
+    totalFee: draft.amountFen,
+    envId: options.envId,
+    functionName: options.functionName || 'serviceOrders'
+  }
+
+  if (options.subMchId) {
+    params.subMchId = options.subMchId
+  }
+
+  return params
+}
+
+function validatePaymentInput(input = {}) {
+  if (!toTrimmed(input.source)) {
+    throw new Error('INVALID_PAYMENT_SOURCE')
+  }
+  if (!toTrimmed(input.productName)) {
+    throw new Error('INVALID_PRODUCT_NAME')
+  }
+  if (!Number.isFinite(Number(input.amount)) || Number(input.amount) <= 0) {
+    throw new Error('INVALID_PAYMENT_AMOUNT')
+  }
+}
+
+function toTrimmed(value) {
+  return typeof value === 'string' ? value.trim() : ''
+}
+
+function toNullableTrimmed(value) {
+  const trimmed = toTrimmed(value)
+  return trimmed || null
+}
+
+module.exports = {
+  buildPaymentDraft,
+  buildUnifiedOrderParams,
+  validatePaymentInput
+}

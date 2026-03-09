@@ -1,0 +1,11 @@
+<view wx:if="{{order && order.id}}" class="service-entry-card">
+  <view class="service-entry-badge">支付后续</view>
+  <view class="service-entry-title">{{order.productName}}</view>
+  <view class="service-entry-desc">
+    订单 {{order.orderNo}} 已生成服务单，内部工作人员会按待办处理。二维码如果被关闭，也可以随时回来重新打开。
+  </view>
+  <view class="service-entry-actions">
+    <button class="button-reset service-entry-primary" bindtap="openLatestQr">查看客服二维码</button>
+    <button class="button-reset service-entry-secondary" bindtap="openOrders">我的服务单</button>
+  </view>
+</view>

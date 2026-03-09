@@ -1,0 +1,72 @@
+const test = require('node:test')
+const assert = require('node:assert/strict')
+
+const {
+  buildPaymentDraft,
+  buildUnifiedOrderParams,
+  validatePaymentInput
+} = require('../lib/payment-draft')
+
+test('buildPaymentDraft creates deterministic server-side draft fields', () => {
+  const draft = buildPaymentDraft({
+    source: 'openclaw-assistant',
+    productName: 'OpenClaw 云端轻量版',
+    amount: 99,
+    customer: {
+      name: ' 张三 ',
+      phone: ' 13800000000 ',
+      company: ' 星云科技 '
+    }
+  }, 'openid-demo', 1741516800000)
+
+  assert.equal(draft.source, 'openclaw-assistant')
+  assert.equal(draft.productName, 'OpenClaw 云端轻量版')
+  assert.equal(draft.amountFen, 9900)
+  assert.equal(draft.customerOpenId, 'openid-demo')
+  assert.equal(draft.customer.name, '张三')
+  assert.equal(draft.customer.phone, '13800000000')
+  assert.equal(draft.serviceOrderId, `svc_${draft.orderNo}`)
+})
+
+test('buildUnifiedOrderParams maps draft to cloud payment payload', () => {
+  const params = buildUnifiedOrderParams({
+    orderNo: 'AI202603090009',
+    productName: '市场洞察分析智能体',
+    amountFen: 158800
+  }, {
+    envId: 'cloud1-demo',
+    functionName: 'serviceOrders',
+    subMchId: '1900000001',
+    spbillCreateIp: '127.0.0.1'
+  })
+
+  assert.deepEqual(params, {
+    body: '市场洞察分析智能体',
+    outTradeNo: 'AI202603090009',
+    spbillCreateIp: '127.0.0.1',
+    totalFee: 158800,
+    envId: 'cloud1-demo',
+    functionName: 'serviceOrders',
+    subMchId: '1900000001'
+  })
+})
+
+test('validatePaymentInput rejects invalid payloads', () => {
+  assert.throws(() => validatePaymentInput({
+    source: '',
+    productName: 'GEO智能体',
+    amount: 399
+  }), /INVALID_PAYMENT_SOURCE/)
+
+  assert.throws(() => validatePaymentInput({
+    source: 'geo-agent',
+    productName: '',
+    amount: 399
+  }), /INVALID_PRODUCT_NAME/)
+
+  assert.throws(() => validatePaymentInput({
+    source: 'geo-agent',
+    productName: 'GEO智能体',
+    amount: 0
+  }), /INVALID_PAYMENT_AMOUNT/)
+})

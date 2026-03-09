@@ -32,6 +32,18 @@ public class ServiceOrderService {
   }
 
   public PaidServiceOrderResult createPaidOrder(CreatePaidServiceOrderRequest request) {
+    ServiceOrderRecord existingOrder = fileStore.findOrderByOrderNo(request.getOrderNo().trim());
+    if (existingOrder != null) {
+      ServiceTodoRecord existingTodo = fileStore.findTodoByOrderId(existingOrder.getId());
+      PaidServiceOrderResult existingResult = new PaidServiceOrderResult();
+      existingResult.setOk(true);
+      existingResult.setOrderId(existingOrder.getId());
+      existingResult.setTodoId(existingTodo == null ? null : existingTodo.getId());
+      existingResult.setOrder(existingOrder);
+      existingResult.setTodo(existingTodo);
+      return existingResult;
+    }
+
     long now = request.getPaidAt() != null ? request.getPaidAt() : Instant.now().toEpochMilli();
     String orderId = hasText(request.getId()) ? request.getId().trim() : createId("svc");
     String todoId = createId("todo");

@@ -69,9 +69,23 @@ public class ServiceOrderFileStore {
         .orElse(null);
   }
 
+  public synchronized ServiceOrderRecord findOrderByOrderNo(String orderNo) {
+    return loadOrders().stream()
+        .filter(item -> item.getOrderNo().equals(orderNo))
+        .findFirst()
+        .orElse(null);
+  }
+
   public synchronized ServiceTodoRecord findTodoById(String todoId) {
     return loadTodos().stream()
         .filter(item -> item.getId().equals(todoId))
+        .findFirst()
+        .orElse(null);
+  }
+
+  public synchronized ServiceTodoRecord findTodoByOrderId(String orderId) {
+    return loadTodos().stream()
+        .filter(item -> item.getOrderId().equals(orderId))
         .findFirst()
         .orElse(null);
   }

@@ -1,0 +1,9 @@
+{
+  "usingComponents": {
+    "floating-cs": "/components/floating-cs/floating-cs",
+    "service-order-entry": "/components/service-order-entry/service-order-entry"
+  },
+  "navigationBarTitleText": "OpenClaw",
+  "navigationBarBackgroundColor": "#f7f8fc",
+  "navigationBarTextStyle": "black"
+}

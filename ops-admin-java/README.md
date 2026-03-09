@@ -30,6 +30,23 @@ Spring Boot admin backend for:
 - `POST /v1/internal/service-orders/paid` supports optional `X-Internal-Token`; set `app.service-orders.internal-token` in Spring and `ADMIN_BACKEND_INTERNAL_TOKEN` in the cloud function together
 - Internal staff can work from `service-todos` using `pending / processing / completed` statuses
 
+## Payment Flow
+
+- `makeOrder` cloud function creates a payment draft and calls `cloud.cloudPay.unifiedOrder`
+- WeChat payment callback goes to the `serviceOrders` cloud function
+- `serviceOrders` calls Spring `POST /v1/internal/service-orders/paid`
+- Spring generates the final service order and internal todo
+
+## Required Config
+
+- Spring Boot: `app.service-orders.internal-token`
+- Cloud function: `ADMIN_BACKEND_BASE_URL`
+- Cloud function: `ADMIN_BACKEND_INTERNAL_TOKEN`
+- Cloud function: `CLOUDBASE_ENV_ID`
+- Cloud function optional: `WECHAT_PAY_CALLBACK_FUNCTION`
+- Cloud function optional: `WECHAT_PAY_SUB_MCH_ID`
+- Cloud function optional: `WECHAT_PAY_SPBILL_CREATE_IP`
+
 ## Local Test
 
 - Java: `D:\dev\jdk`

@@ -1,0 +1,68 @@
+<view class="service-orders-page">
+  <view class="service-orders-shell">
+    <view class="hero-card">
+      <view class="hero-badge">支付后续</view>
+      <view class="hero-title">我的服务单</view>
+      <view class="hero-desc">
+        每次支付成功后都会先生成服务单，再进入内部待办。即使关闭了二维码，也可以在这里重新打开。
+      </view>
+    </view>
+
+    <view wx:if="{{orders.length > 0}}" class="order-list">
+      <view wx:for="{{orders}}" wx:key="id" class="order-card">
+        <view class="order-head">
+          <view class="order-head-main">
+            <view class="order-name">{{item.productName}}</view>
+            <view class="order-no">订单号：{{item.orderNo}}</view>
+          </view>
+          <view class="order-status">{{item.statusLabel}}</view>
+        </view>
+
+        <view class="order-meta-row">
+          <text class="order-meta-label">支付金额</text>
+          <text class="order-meta-value">￥{{item.amountLabel}}</text>
+        </view>
+        <view class="order-meta-row">
+          <text class="order-meta-label">支付时间</text>
+          <text class="order-meta-value">{{item.paidAtLabel}}</text>
+        </view>
+
+        <view class="todo-card">
+          <view class="todo-title">{{item.todoTitle}}</view>
+          <view class="todo-desc">{{item.todoSummary}}</view>
+        </view>
+
+        <view class="customer-summary">{{item.customerSummary}}</view>
+
+        <view class="order-actions">
+          <button class="button-reset action-primary" data-order-id="{{item.id}}" bindtap="openQr">查看客服二维码</button>
+          <button class="button-reset action-secondary" data-order-no="{{item.orderNo}}" bindtap="copyOrderNo">复制订单号</button>
+        </view>
+      </view>
+    </view>
+
+    <view wx:else class="empty-card">
+      <view class="empty-title">还没有服务单</view>
+      <view class="empty-desc">
+        完成支付后，这里会显示你的订单、处理状态和客服二维码入口。
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{showQrModal && activeOrder}}" class="qr-mask" bindtap="closeQr" catchtouchmove="preventTouchMove">
+    <view class="qr-card" catchtap="preventTap">
+      <view class="qr-badge">人工客服</view>
+      <view class="qr-title">添加好友继续服务</view>
+      <image class="qr-image" src="/images/qrcode.png" mode="widthFix" show-menu-by-longpress="{{true}}" />
+      <view class="qr-order">{{activeOrder.productName}}</view>
+      <view class="qr-order-no">订单号：{{activeOrder.orderNo}}</view>
+      <view class="qr-note">
+        长按识别二维码添加好友。即使关闭，也可以回到“我的服务单”里再次打开。
+      </view>
+      <view class="qr-actions">
+        <button class="button-reset action-secondary" bindtap="copyOrderNo">复制订单号</button>
+        <button class="button-reset action-primary" bindtap="closeQr">稍后再看</button>
+      </view>
+    </view>
+  </view>
+</view>

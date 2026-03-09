@@ -1,5 +1,6 @@
 // app.ts
 import { getAccessToken, clearTokens, getRefreshToken, refreshAccessToken } from './utils/api'
+import { initCloudbase } from './utils/cloudbase'
 
 App<IAppOption>({
   globalData: {
@@ -15,6 +16,7 @@ App<IAppOption>({
 
     // 检查登录状态
     this.checkLoginStatus()
+    initCloudbase()
 
     // 启动token自动刷新机制
     this.startTokenAutoRefresh()

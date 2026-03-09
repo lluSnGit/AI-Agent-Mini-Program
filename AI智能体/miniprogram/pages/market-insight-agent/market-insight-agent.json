@@ -1,0 +1,9 @@
+{
+  "usingComponents": {
+    "floating-cs": "/components/floating-cs/floating-cs",
+    "service-order-entry": "/components/service-order-entry/service-order-entry"
+  },
+  "navigationBarTitleText": "\u5e02\u573a\u6d1e\u5bdf\u5206\u6790\u667a\u80fd\u4f53",
+  "navigationBarBackgroundColor": "#f8fbff",
+  "navigationBarTextStyle": "black"
+}

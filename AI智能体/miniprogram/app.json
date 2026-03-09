@@ -12,13 +12,17 @@
     "pages/image-to-video/image-to-video",
     "pages/multi-image-video/multi-image-video",
     "pages/customer-service/customer-service",
+    "pages/service-orders/service-orders",
+    "pages/openclaw-assistant/openclaw-assistant",
     "pages/ai-ceo/ai-ceo",
     "pages/news-broadcast/news-broadcast",
-    "pages/ai-quant/ai-quant"
+    "pages/ai-quant/ai-quant",
+    "pages/geo-agent/geo-agent",
+    "pages/market-insight-agent/market-insight-agent"
   ],
   "window": {
     "navigationBarTextStyle": "black",
-    "navigationBarTitleText": "AI智能体",
+    "navigationBarTitleText": "AI\u667a\u80fd\u4f53",
     "navigationBarBackgroundColor": "#ffffff"
   },
   "style": "v2",

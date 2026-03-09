@@ -1,7 +1,8 @@
 {
-  "description": "项目配置文件",
+  "description": "\u9879\u76ee\u914d\u7f6e\u6587\u4ef6",
   "appid": "wxc7fb51d27903fd52",
   "miniprogramRoot": "miniprogram/",
+  "cloudfunctionRoot": "cloudfunctions/",
   "compileType": "miniprogram",
   "setting": {
     "useCompilerPlugins": [
@@ -47,5 +48,5 @@
     "ignore": [],
     "include": []
   },
-  "projectname": "AI智能体"
+  "projectname": "AI\u667a\u80fd\u4f53"
 }

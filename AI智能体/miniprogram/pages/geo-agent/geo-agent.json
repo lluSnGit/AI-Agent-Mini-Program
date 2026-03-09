@@ -1,0 +1,9 @@
+{
+  "usingComponents": {
+    "floating-cs": "/components/floating-cs/floating-cs",
+    "service-order-entry": "/components/service-order-entry/service-order-entry"
+  },
+  "navigationBarTitleText": "GEO\u667a\u80fd\u4f53",
+  "navigationBarBackgroundColor": "#fafbff",
+  "navigationBarTextStyle": "black"
+}
