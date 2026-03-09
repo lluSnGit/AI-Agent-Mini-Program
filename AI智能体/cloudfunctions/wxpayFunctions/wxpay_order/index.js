@@ -33,6 +33,12 @@ exports.main = async (event = {}) => {
 
   const wxContext = cloud.getWXContext()
   const draft = buildDraft(event, wxContext.OPENID || '', Date.now())
+  console.log('wxpay_order event summary', {
+    source: draft.source,
+    productName: draft.productName,
+    amountFen: draft.amountFen,
+    orderNo: draft.orderNo
+  })
 
   await upsertByBusinessId(draftsCollection, draft.id, draft)
 
@@ -45,6 +51,13 @@ exports.main = async (event = {}) => {
   })
 
   const paymentData = res.result?.data || res.result || {}
+  console.log('wxpay_order cloudbase_module result keys', {
+    topLevelKeys: res && typeof res === 'object' ? Object.keys(res).sort() : [],
+    resultKeys: res.result && typeof res.result === 'object' ? Object.keys(res.result).sort() : [],
+    paymentKeys: paymentData && typeof paymentData === 'object' ? Object.keys(paymentData).sort() : [],
+    orderNo: draft.orderNo,
+    orderId: draft.serviceOrderId
+  })
 
   return {
     orderNo: draft.orderNo,

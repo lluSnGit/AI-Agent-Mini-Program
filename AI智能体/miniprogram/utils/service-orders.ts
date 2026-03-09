@@ -410,7 +410,9 @@ export async function persistPaidServiceOrder(input: CreatePaidServiceOrderInput
     wx.hideLoading()
   }
 
+  console.log('wxpayFunctions raw make order result', makeOrderResult)
   makeOrderResult = normalizeMakeOrderResponse(makeOrderResult)
+  console.log('wxpayFunctions normalized make order result', makeOrderResult)
 
   if (!makeOrderResult.orderNo || !makeOrderResult.orderId || !makeOrderResult.payment) {
     throw new Error('INVALID_PAYMENT_ORDER_RESPONSE')
