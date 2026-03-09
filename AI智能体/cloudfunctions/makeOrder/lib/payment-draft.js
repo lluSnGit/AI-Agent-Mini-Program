@@ -90,7 +90,7 @@ function normalizePaymentOption(value) {
   const timeStamp = toTrimmed(value.timeStamp || value.timestamp || value.time_stamp)
   const nonceStr = toTrimmed(value.nonceStr || value.noncestr || value.nonce_str)
   const packageValue = toTrimmed(
-    value.package || value.packageValue || value.package_value || value.packageStr
+    value.package || value.packageVal || value.packageValue || value.package_value || value.packageStr
   )
   const paySign = toTrimmed(value.paySign || value.paysign || value.pay_sign)
   const signType = toTrimmed(value.signType || value.sign_type)

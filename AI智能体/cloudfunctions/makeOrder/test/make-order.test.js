@@ -77,7 +77,7 @@ test('extractPaymentOption supports nested unified order result payloads', () =>
       payment: {
         timestamp: '1741516801',
         nonceStr: 'nonce-nested',
-        packageValue: 'prepay_id=wx456',
+        packageVal: 'prepay_id=wx456',
         paySign: 'signature-nested'
       }
     }

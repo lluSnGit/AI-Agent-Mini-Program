@@ -237,7 +237,7 @@ function normalizePaymentOption(value: unknown): WechatMiniprogram.RequestPaymen
   const timeStamp = getTrimmedString(value.timeStamp || value.timestamp || value.time_stamp)
   const nonceStr = getTrimmedString(value.nonceStr || value.noncestr || value.nonce_str)
   const packageValue = getTrimmedString(
-    value.package || value.packageValue || value.package_value || value.packageStr
+    value.package || value.packageVal || value.packageValue || value.package_value || value.packageStr
   )
   const paySign = getTrimmedString(value.paySign || value.paysign || value.pay_sign)
   const signType = getTrimmedString(value.signType || value.sign_type) as WechatMiniprogram.RequestPaymentOption['signType']
