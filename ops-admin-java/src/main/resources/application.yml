@@ -1,0 +1,21 @@
+server:
+  port: 3100
+
+spring:
+  application:
+    name: ops-admin-java
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+app:
+  homepage-config:
+    storage-dir: ./data/homepage-config
+  admin-web:
+    dist-path: ../ops-admin-web/dist
+  cors:
+    allowed-origins:
+      - http://127.0.0.1:5173
+      - http://localhost:5173
+      - http://127.0.0.1:3100
+      - http://localhost:3100
